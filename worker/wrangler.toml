@@ -1,0 +1,19 @@
+name = "resource-nav-api"
+main = "index.js"
+compatibility_date = "2026-08-10"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "resource-nav-db"
+database_id = "9a994025-713d-429a-850e-23755eb2dee8"
+
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "ziyuanfenxiang"
+
+[observability]
+enabled = true
+
+# Cloudflare Pages settings
+pages_build_output_dir = "./pages-dist"
