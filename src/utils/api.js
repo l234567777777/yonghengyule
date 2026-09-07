@@ -15,8 +15,22 @@ async function request(url, options = {}) {
       cache: 'no-cache'
     })
     
+    // 401 = token 失效（30 天未访问 / 被踢），通知全局退出登录
+    // 登录/注册接口自身的 401 属于「账号或密码错误」，不触发退出
+    if (response.status === 401 && !url.includes('/api/auth/')) {
+      try {
+        window.dispatchEvent(new CustomEvent('auth-expired'))
+      } catch (e) {}
+      throw new Error('登录已失效，请重新登录')
+    }
+
     if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`)
+      let msg = `HTTP ${response.status}`
+      try {
+        const errData = await response.json()
+        if (errData && errData.msg) msg = errData.msg
+      } catch (e) {}
+      throw new Error(msg)
     }
     
     return await response.json()
@@ -53,6 +67,7 @@ export const api = {
     method: 'POST',
     body: JSON.stringify(data)
   }),
+  checkUsername: (username) => request(`/api/auth/check-username?username=${encodeURIComponent(username)}`),
   getProfile: () => request('/api/user/profile'),
   
   // 收藏相关

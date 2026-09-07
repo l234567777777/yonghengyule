@@ -54,12 +54,18 @@
     <div class="category-section">
       <div class="category-tabs">
         <button
-          v-for="cat in categories"
+          v-for="(cat, idx) in categories"
           :key="cat.id"
           class="cat-tab"
-          :class="{ active: currentCategory === cat.id }"
+          :class="{ active: currentCategory === cat.id, 'cat-dragging': catDragIndex === idx }"
+          draggable="true"
+          :title="isLoggedIn() ? '点击切换，拖动可调整顺序' : '点击切换（登录后才能调整顺序）'"
           @click="switchCategory(cat.id)"
           @contextmenu.prevent="onCategoryRightClick($event, cat)"
+          @dragstart="onCatDragStart($event, idx)"
+          @dragover.prevent="onCatDragOver($event)"
+          @drop.prevent="onCatDrop($event, idx)"
+          @dragend="onCatDragEnd"
         >
           {{ cat.name }}
         </button>
@@ -154,12 +160,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, computed, onMounted, onActivated, onUnmounted, watch, nextTick } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { api } from '../utils/api'
 import ResourceCard from '../components/ResourceCard.vue'
 
 const router = useRouter()
+const route = useRoute()
 
 // ===== 登录校验 =====
 function isLoggedIn() {
@@ -199,6 +206,7 @@ const isSearching = ref(false)
 
 // 分类和卡片数据
 const categories = ref([])
+const defaultCategories = ref([]) // 后台配置的默认分类（用于名称同步）
 const currentCategory = ref('')
 const cards = ref([])
 const currentPage = ref(1)
@@ -254,10 +262,84 @@ const showPagination = computed(() => {
   return currentCards.value.length >= itemsPerPage
 })
 
-// 加载/同步卡片：拉取后台默认卡片 + 合并当前用户个性化卡片。
-// 抽取为独立函数，供初始化加载与定时轮询（实时同步）复用。
-// skipSave=true 时只刷新显示、不写回服务器（用于轮询，避免无谓写入）。
-async function syncCards(skipSave = false) {
+// 合并「默认卡片」与「用户卡片」。
+// ⚠️ 关键：必须按【用户保存的数组顺序】遍历，而不是按默认顺序遍历。
+// 旧实现用 defList.forEach 构建 result，导致用户拖拽排序被默认顺序覆盖，
+// 刷新后卡片回到原位（拖拽位置存进了库，但读出来时被重排）。
+// 规则：
+//   1) 位置：遵循用户保存的顺序
+//   2) 内容：用户改过的用用户版本，未改的用默认版本（这样后台更新默认卡片能持续同步）
+//   3) 后台新增、用户快照里没有的卡片 → 追加到末尾，不会插队打乱用户排序
+function mergeUserCards(defaultsMap, userData) {
+  const stripCat = (c) => { const { category, ...r } = c; return r }
+  const merged = {}
+  Object.keys(defaultsMap || {}).forEach(cat => {
+    merged[cat] = (defaultsMap[cat] || []).map(c => ({ ...c }))
+  })
+
+  Object.keys(userData || {}).forEach(cat => {
+    if (cat === '_categories') return
+    const val = userData[cat]
+    if (!val) return
+
+    // 兼容两种存储格式：
+    //   老格式（纯数组）      : [card, card, ...]
+    //   新格式（带删除列表）  : { cards: [...], deleted: [id, ...] }
+    let userCards = null
+    let deletedIds = []
+    if (Array.isArray(val)) {
+      userCards = val
+    } else if (val && Array.isArray(val.cards)) {
+      userCards = val.cards
+      deletedIds = Array.isArray(val.deleted) ? val.deleted : []
+    }
+    if (!userCards) return
+    const deletedSet = new Set(deletedIds)
+
+    const defList = defaultsMap[cat] || []
+    const defById = {}
+    defList.forEach(c => { if (c && c.id) defById[c.id] = c })
+
+    const result = []
+    const seen = new Set()
+
+    // 1) 按用户保存的顺序排列 —— 保留拖拽排序
+    userCards.forEach(uc => {
+      if (!uc || !uc.id || seen.has(uc.id)) return
+      seen.add(uc.id)
+      const dc = defById[uc.id]
+      if (!dc) {
+        result.push({ ...uc, category: cat })              // 用户新增的卡片
+      } else if (JSON.stringify(stripCat(uc)) !== JSON.stringify(stripCat(dc))) {
+        result.push({ ...uc, category: cat })              // 用户改过内容 → 用用户版本
+      } else {
+        result.push({ ...dc, category: cat })              // 内容一致 → 用默认版本（后台更新可同步），位置仍按用户排序
+      }
+    })
+
+    // 2) 后台新增、用户快照里没有、且用户没删过的卡片 → 追加到末尾（不打乱用户排序）
+    defList.forEach(dc => {
+      if (dc && dc.id && !seen.has(dc.id) && !deletedSet.has(dc.id)) {
+        seen.add(dc.id)
+        result.push({ ...dc, category: cat })
+      }
+    })
+
+    merged[cat] = result
+  })
+
+  return merged
+}
+
+// 加载数据
+async function loadData() {
+  // 每次加载先复位：只有本次成功拉到远程默认卡片才允许写库
+  defaultsReady = false
+
+  // 加载分类标签 - 从后台默认分类配置读取（名称与后台保持同步）
+  // 不使用 API 返回的 software/learning 等分类(那些是分类页用的)
+  await loadDefaultCategories()
+
   // 1. 加载全局默认卡片（只读），作为所有分类的基底
   const defaultsMap = {} // category -> 卡片数组
   try {
@@ -280,6 +362,26 @@ async function syncCards(skipSave = false) {
   } catch (e) {
     console.warn('从远程加载默认卡片失败:', e)
   }
+
+  // ⚠️ 安全兜底：默认卡片接口失败 / 返回空时，必须用本地内置默认数据补齐基底。
+  // 否则下面的合并会以「空基底」进行，最终只剩用户云端有数据的分类，
+  // 软件/容器等未改动过的分类会整类消失（且会被 saveCards 写回固化）。
+  if (Object.keys(defaultsMap).length === 0) {
+    console.warn('远程默认卡片为空，回退本地内置默认数据')
+    // loadDefaultData 会把当前分类重置为「我的主页」，这里保留用户原所在分类
+    const keepCat = currentCategory.value
+    loadDefaultData()
+    if (keepCat && categories.value.find(c => c.id === keepCat)) {
+      currentCategory.value = keepCat
+    }
+    cards.value.forEach(c => {
+      const cat = (c.category || 'home')
+      if (c && c.id) (defaultsMap[cat] = defaultsMap[cat] || []).push({ ...c, category: cat })
+    })
+  } else {
+    defaultsReady = true
+  }
+
   // 记录默认卡片快照，供 saveCards 做差异保存
   defaultsSnapshot = {}
   Object.entries(defaultsMap).forEach(([cat, list]) => {
@@ -293,51 +395,17 @@ async function syncCards(skipSave = false) {
       const userData = userRes.data || userRes
       if (userData && typeof userData === 'object') {
         // 恢复账户里的自定义分类（存在特殊键 _categories）
+        // 用 mergeCategories：保留用户拖拽顺序，未重命名的分类跟随后台默认名称
         if (Array.isArray(userData._categories) && userData._categories.length > 0) {
-          categories.value = userData._categories
+          categories.value = mergeCategories(defaultCategories.value, userData._categories)
           if (!categories.value.find(c => c.id === currentCategory.value)) {
             currentCategory.value = categories.value[0]?.id || 'home'
           }
         }
-        const stripCat = (c) => { const { category, ...r } = c; return r }
-        // 默认卡片作为基底
-        const merged = {}
-        Object.keys(defaultsMap).forEach(cat => { merged[cat] = defaultsMap[cat].map(c => ({ ...c })) })
-        // 逐分类把用户数据叠加到默认上
-        Object.keys(userData).forEach(cat => {
-          if (cat === '_categories') return
-          const val = userData[cat]
-          if (Array.isArray(val)) {
-            // 旧版全量快照：按卡片 id 合并到当前默认（采用后台新增/修改，保留用户增改）
-            const userById = {}
-            val.forEach(c => { if (c && c.id) userById[c.id] = c })
-            const defList = defaultsMap[cat] || []
-            const defById = {}
-            defList.forEach(c => { defById[c.id] = c })
-            const result = []
-            defList.forEach(dc => {
-              const u = userById[dc.id]
-              if (u && JSON.stringify(stripCat(u)) !== JSON.stringify(stripCat(dc))) {
-                result.push({ ...u, category: cat }) // 用户改过 → 用用户的
-              } else {
-                result.push({ ...dc, category: cat }) // 未改/后台已更新 → 用默认
-              }
-            })
-            val.forEach(uc => { if (uc && uc.id && !defById[uc.id]) result.push({ ...uc, category: cat }) }) // 用户新增
-            merged[cat] = result
-          } else if (val && typeof val === 'object') {
-            // 新版覆盖格式 { added:[], edited:{}, deleted:[] }
-            let list = (defaultsMap[cat] || []).map(c => ({ ...c }))
-            if (Array.isArray(val.deleted)) list = list.filter(c => !val.deleted.includes(c.id))
-            if (val.edited && typeof val.edited === 'object') {
-              list = list.map(c => val.edited[c.id] ? { ...val.edited[c.id], category: cat } : c)
-            }
-            if (Array.isArray(val.added)) val.added.forEach(a => list.push({ ...a, category: cat }))
-            merged[cat] = list
-          }
-        })
+        // 以用户保存的顺序为准合并（保留拖拽排序），后台新增的默认卡片追加到末尾
+        const merged = mergeUserCards(defaultsMap, userData)
         cards.value = Object.values(merged).flat()
-        if (!skipSave) await saveCards() // 归一化为干净覆盖格式，保证后续后台更新持续同步
+        await saveCards() // 归一化为干净覆盖格式，保证后续后台更新持续同步
         return
       }
     } catch (e) {
@@ -367,7 +435,7 @@ async function syncCards(skipSave = false) {
           const merged = { ...defaultsMap }
           Object.entries(userMap).forEach(([cat, list]) => { merged[cat] = list })
           cards.value = Object.values(merged).flat()
-          if (!skipSave) await saveCards() // 完整快照上传到当前账户
+          await saveCards() // 完整快照上传到当前账户
           localStorage.removeItem('user_custom_cards') // 迁移完成，清除本地遗留
           return
         }
@@ -386,45 +454,104 @@ async function syncCards(skipSave = false) {
   loadDefaultData()
 }
 
-// 加载数据
-async function loadData() {
-  // 加载分类 - 主页固定使用本地默认分类(我的主页/AI工具/...)
-  // 不使用 API 返回的 software/learning 等分类(那些是分类页用的)
-  if (categories.value.length === 0) {
-    loadDefaultCategories()
-  }
-  await syncCards()
-}
+// 后台默认分类拉取失败时的本地兜底（与后端 DC_DEFAULT_CATS 保持一致）
+const LOCAL_FALLBACK_CATS = [
+  { id: 'home', name: '🏠 主页' },
+  { id: 'ai', name: '🤖 AI工具' },
+  { id: 'cloud', name: '☁️ 云服务' },
+  { id: 'container', name: '🐳 容器运维' },
+  { id: 'software', name: '💻 软件工具' },
+  { id: 'tools', name: '🔧 在线工具' },
+  { id: 'learning', name: '📚 学习资源' },
+  { id: 'mail', name: '📧 邮箱域名' }
+]
 
-// 仅加载分类标签(主页专用)
-function loadDefaultCategories() {
-  categories.value = [
-    { id: 'home', name: '我的主页' },
-    { id: 'ai', name: 'AI工具' },
-    { id: 'cloud', name: '云服务' },
-    { id: 'container', name: '容器' },
-    { id: 'software', name: '软件' },
-    { id: 'tools', name: '工具' },
-    { id: 'learning', name: '学习' },
-    { id: 'mail', name: '邮件与域名' }
-  ]
+// 加载分类标签：优先用后台配置的默认分类（名称自动同步）
+async function loadDefaultCategories() {
+  let list = LOCAL_FALLBACK_CATS
+  try {
+    const res = await api.get('/api/default-categories')
+    const data = res.data || res
+    if (Array.isArray(data) && data.length) list = data
+  } catch (e) {
+    console.warn('加载后台默认分类失败，使用本地兜底:', e)
+  }
+  defaultCategories.value = list.map(c => ({ ...c }))
+  if (categories.value.length === 0) {
+    categories.value = list.map(c => ({ ...c }))
+  }
   if (!currentCategory.value || !categories.value.find(c => c.id === currentCategory.value)) {
     currentCategory.value = 'home'
   }
 }
 
+// 合并「后台默认分类」与「用户分类」：
+//   1) 顺序：遵循用户保存的顺序（拖拽排序结果）
+//   2) 名称：用户显式重命名过（custom=true）才用用户名，否则跟随后台默认 → 实现名称同步
+//   3) 后台新增的分类追加到末尾，不打乱用户排序
+function mergeCategories(defaultCats, userCats) {
+  const defById = {}
+  ;(defaultCats || []).forEach(c => { if (c && c.id) defById[c.id] = c })
+  const result = []
+  const seen = new Set()
+  ;(userCats || []).forEach(uc => {
+    if (!uc || !uc.id || seen.has(uc.id)) return
+    seen.add(uc.id)
+    const dc = defById[uc.id]
+    if (!dc) {
+      result.push({ ...uc })                               // 用户自建的分类
+    } else if (uc.custom && uc.name) {
+      result.push({ ...dc, name: uc.name, custom: true })  // 用户重命名过 → 保留用户名
+    } else {
+      result.push({ ...dc })                               // 未重命名 → 跟随后台默认名称
+    }
+  })
+  ;(defaultCats || []).forEach(dc => {
+    if (dc && dc.id && !seen.has(dc.id)) { seen.add(dc.id); result.push({ ...dc }) }
+  })
+  return result
+}
+
+// 分类标签拖拽排序（与卡片拖拽一致：登录用户才能调整并保存）
+const catDragIndex = ref(-1)
+
+function onCatDragStart(e, idx) {
+  if (!isLoggedIn()) {
+    e.preventDefault()
+    return
+  }
+  catDragIndex.value = idx
+  e.dataTransfer.effectAllowed = 'move'
+}
+
+function onCatDragOver(e) {
+  if (catDragIndex.value < 0) return
+  e.dataTransfer.dropEffect = 'move'
+}
+
+function onCatDrop(e, idx) {
+  const from = catDragIndex.value
+  if (from < 0 || from === idx) return
+  const list = categories.value.slice()
+  const [moved] = list.splice(from, 1)
+  list.splice(idx, 0, moved)
+  categories.value = list
+  catDragIndex.value = -1
+  saveCategories()
+}
+
+function onCatDragEnd() {
+  catDragIndex.value = -1
+}
+
 // 默认数据
 function loadDefaultData() {
-  categories.value = [
-    { id: 'home', name: '我的主页' },
-    { id: 'ai', name: 'AI工具' },
-    { id: 'cloud', name: '云服务' },
-    { id: 'container', name: '容器' },
-    { id: 'software', name: '软件' },
-    { id: 'tools', name: '工具' },
-    { id: 'learning', name: '学习' },
-    { id: 'mail', name: '邮件与域名' }
-  ]
+  // 分类标签不要在这里硬编码：优先复用已同步的后台分类（loadDefaultCategories 拉取的结果），
+  // 否则兜底触发时会把标签覆盖成旧的硬编码名称，导致与后台不一致。
+  if (categories.value.length === 0) {
+    const src = defaultCategories.value.length ? defaultCategories.value : LOCAL_FALLBACK_CATS
+    categories.value = src.map(c => ({ ...c }))
+  }
   currentCategory.value = 'home'
 
   // 完整默认卡片数据
@@ -667,11 +794,13 @@ async function saveCategory() {
     const idx = categories.value.findIndex(c => c.id === editingCategory.value.id)
     if (idx > -1) {
       categories.value[idx].name = catForm.value.name
+      categories.value[idx].custom = true // 用户重命名过 → 不再跟随后台默认名称
     }
   } else {
     const newCat = {
       id: 'cat_' + Date.now(),
-      name: catForm.value.name
+      name: catForm.value.name,
+      custom: true // 用户自建分类
     }
     categories.value.push(newCat)
     currentCategory.value = newCat.id
@@ -692,12 +821,23 @@ function closeCatModal() {
 // 未修改的分类不落库，这样后台更新默认卡片后用户依然能看到）
 let defaultsSnapshot = {}
 
+// 默认卡片基底是否已就绪（只有远程拉取成功才为 true）。
+// 为 false 时禁止 saveCards 写库 —— 否则会把「不完整的卡片列表」当完整快照上传，
+// 造成账号里整类卡片被永久清空。
+let defaultsReady = false
+
 // 保存卡片：仅登录用户。写入自己账户（/api/user/cards 按用户隔离）。
-// 关键：只保存「相对后台默认的差异」（用户新增 added / 修改 edited / 删除 deleted），
-// 未改动的部分一律不落库。这样下次加载时始终以最新后台默认卡片为基底，
-// 后台修改能即时同步，且不影响用户自己改/增/删的卡片。
-async function saveCards() {
+// 只保存与后台默认有差异的分类（未改动的分类不写，后台更新默认时能同步到用户端）。
+// 内置自动重试（网络错误时最多 3 次，间隔 1s/2s/3s）。
+async function saveCards(retryCount = 0) {
   if (!isLoggedIn()) return
+  // ⚠️ 护栏：默认卡片基底没拉到时绝不写库。
+  // 此时 cards 是不完整的，写回去会把账号里整类卡片清空（不可逆）。
+  if (!defaultsReady) {
+    console.warn('默认卡片基底未就绪，跳过本次保存（防止覆盖云端数据）')
+    return
+  }
+  const MAX_RETRIES = 3
   try {
     const stripCat = (c) => { const { category, ...r } = c; return r }
     const currentByCat = {}
@@ -705,36 +845,43 @@ async function saveCards() {
       const cat = c.category || 'home'
       ;(currentByCat[cat] = currentByCat[cat] || []).push(stripCat(c))
     })
-    const defByIdByCat = {}
+    const defMapByCat = {}
     Object.entries(defaultsSnapshot).forEach(([cat, str]) => {
-      defByIdByCat[cat] = {}
-      JSON.parse(str).forEach(c => { defByIdByCat[cat][c.id] = c })
+      const arr = JSON.parse(str)
+      const m = {}
+      arr.forEach(c => { m[c.id] = c })
+      defMapByCat[cat] = m
     })
     const allCats = new Set([...Object.keys(currentByCat), ...Object.keys(defaultsSnapshot)])
     for (const cat of allCats) {
       const cur = currentByCat[cat] || []
-      const defMap = defByIdByCat[cat] || {}
-      const curById = {}
-      cur.forEach(c => { curById[c.id] = c })
-      // 计算相对默认的差异
-      const added = cur.filter(c => !defMap[c.id])                                       // 用户新增
-      const edited = {}
-      cur.forEach(c => { if (defMap[c.id] && JSON.stringify(c) !== JSON.stringify(defMap[c.id])) edited[c.id] = c }) // 用户修改
-      const deleted = Object.keys(defMap).filter(id => !curById[id])                     // 用户删除
-      const overlay = {}
-      if (added.length) overlay.added = added
-      if (Object.keys(edited).length) overlay.edited = edited
-      if (deleted.length) overlay.deleted = deleted
-      if (Object.keys(overlay).length === 0) {
-        // 与默认完全一致：写入空覆盖，清掉可能的旧版全量快照，确保持续跟随后台
-        await api.put('/api/user/cards', { category: cat, cards: {} })
-      } else {
-        await api.put('/api/user/cards', { category: cat, cards: overlay })
-      }
+      const defMap = defMapByCat[cat] || {}
+      // 后台默认里有、当前却没有的卡片 → 视为用户删除。
+      // 必须显式记录，否则下次读取时会被当作「后台新增」重新加回来。
+      const deleted = Object.keys(defMap).filter(id => !cur.some(c => c.id === id))
+      // 与默认完全一致、且没有删除记录 → 跳过，保持跟随后台默认更新
+      if (JSON.stringify(cur) === JSON.stringify(Object.values(defMap)) && deleted.length === 0) continue
+      // 存完整卡片数组（顺序即用户拖拽后的顺序）+ 删除列表
+      await api.put('/api/user/cards', { category: cat, cards: cur, deleted })
     }
   } catch (e) {
+    // TypeError + "Failed to fetch" / "NetworkError" → 网络层问题，可重试
+    const isNetworkError = e instanceof TypeError && (
+      e.message.includes('Failed to fetch') ||
+      e.message.includes('NetworkError') ||
+      e.message.includes('Network request failed')
+    )
+    if (isNetworkError && retryCount < MAX_RETRIES) {
+      console.warn(`保存卡片网络失败，第 ${retryCount + 1} 次重试...`)
+      await new Promise(r => setTimeout(r, 1000 * (retryCount + 1)))
+      return saveCards(retryCount + 1)
+    }
     console.error('保存卡片失败:', e)
-    alert('保存卡片失败: ' + e.message)
+    if (isNetworkError) {
+      alert('保存失败：无法连接服务器（网络不可达）。卡片改动已保留在当前页面，恢复网络后再次点击保存即可同步。')
+    } else {
+      alert('保存卡片失败: ' + e.message)
+    }
   }
 }
 
@@ -742,7 +889,11 @@ async function saveCards() {
 async function saveCategories() {
   if (!isLoggedIn()) return
   try {
-    await api.put('/api/user/cards', { category: '_categories', cards: categories.value })
+    // ⚠️ 只存 id / name / custom 三元组，不存整份快照：
+    //    custom=true  → 名称是用户改的，不跟随后台
+    //    custom=false → 后台改名称时自动同步到用户端
+    const payload = categories.value.map(c => ({ id: c.id, name: c.name, custom: !!c.custom }))
+    await api.put('/api/user/cards', { category: '_categories', cards: payload })
   } catch (e) {
     console.error('保存分类失败:', e)
   }
@@ -854,32 +1005,77 @@ function onWindowResize() {
   fitTimer = setTimeout(fitCardNames, 200)
 }
 
-// 实时同步轮询定时器
-let cardSyncTimer = null
+// 从 URL 的 ?page=N（翻页时已写入）恢复当前页码；返回详情/刷新都能回到原页
+function restorePageFromUrl() {
+  const p = Number(route.query.page)
+  if (p >= 1) currentPage.value = Math.min(p, Math.max(1, totalPages.value))
+}
 
-onMounted(() => {
-  loadData()
+onMounted(async () => {
+  await loadData()
+  restorePageFromUrl()
   document.addEventListener('click', onClickOutside)
   window.addEventListener('resize', onWindowResize)
   nextTick(fitCardNames)
-  // 实时同步：每 60 秒拉取一次后台默认卡片并与用户个性化卡片合并。
-  // 后台修改默认卡片后，已打开的页面会在轮询周期内自动更新，且不影响用户自己改/增/删的卡片。
-  // 若用户正在编辑（弹窗打开），则跳过本次轮询，避免打断。
-  cardSyncTimer = setInterval(() => {
-    if (showAddCard.value || editingCard.value || showAddCategory.value || editingCategory.value) return
-    syncCards(true)
-  }, 60000)
+})
+
+// keep-alive 缓存的组件返回时只触发 onActivated（不重跑 onMounted）
+// 必须重新拉取用户卡片数据以同步其他设备的改动，并恢复页码
+onActivated(async () => {
+  // 仅重新拉取用户自定义卡片（默认卡片不太变，跳过减少请求）
+  if (isLoggedIn()) {
+    try {
+      const userRes = await api.get('/api/user/cards')
+      const userData = userRes.data || userRes
+      if (userData && typeof userData === 'object') {
+        // 以服务器保存的顺序为准合并（与 loadData 共用同一套逻辑，保留拖拽排序）
+        const localByCat = {}
+        cards.value.forEach(c => {
+          const cat = c.category || 'home'
+          ;(localByCat[cat] = localByCat[cat] || []).push(c)
+        })
+        const merged = mergeUserCards(localByCat, userData)
+        cards.value = Object.values(merged).flat()
+      }
+    } catch (e) {
+      console.warn('后台同步卡片失败（离线或网络不可达）:', e)
+    }
+  }
+  restorePageFromUrl()
+})
+
+// 页面从后台恢复（切 app 再回来）时也同步一次卡片
+document.addEventListener('visibilitychange', function onVisChange() {
+  if (document.visibilityState === 'visible' && isLoggedIn()) {
+    api.get('/api/user/cards').then(res => {
+      const userData = res.data || res
+      if (userData && typeof userData === 'object') {
+        const localByCat = {}
+        cards.value.forEach(c => { const cat = c.category || 'home'; (localByCat[cat] = localByCat[cat] || []).push(c) })
+        // 以服务器保存的顺序为准合并（共用 mergeUserCards，保留拖拽排序）
+        const merged = mergeUserCards(localByCat, userData)
+        cards.value = Object.values(merged).flat()
+      }
+    }).catch(() => {})
+  }
 })
 
 onUnmounted(() => {
   document.removeEventListener('click', onClickOutside)
   window.removeEventListener('resize', onWindowResize)
   clearTimeout(fitTimer)
-  if (cardSyncTimer) clearInterval(cardSyncTimer)
 })
 
 // 卡片数据/翻页/分类切换后重算字号
 watch([paginatedCards, currentPage], () => nextTick(fitCardNames))
+
+// 翻页时把当前页码写入 URL（query）：从详情返回或刷新页面后都能回到当前页
+watch(currentPage, (p) => {
+  const q = { ...route.query }
+  if (p > 1) q.page = String(p)
+  else delete q.page
+  router.replace({ query: q })
+})
 
 // 监听分类变化重置页码
 watch(currentCategory, () => {
@@ -1050,6 +1246,20 @@ watch(currentCategory, () => {
 .cat-tab:hover {
   background: rgba(255, 255, 255, 0.1);
   border-color: rgba(59, 130, 246, 0.4);
+}
+
+/* 拖拽排序：拖动中半透明，光标提示可拖动 */
+.cat-tab {
+  cursor: grab;
+}
+
+.cat-tab:active {
+  cursor: grabbing;
+}
+
+.cat-tab.cat-dragging {
+  opacity: 0.45;
+  border-style: dashed;
 }
 
 .cat-tab.active {

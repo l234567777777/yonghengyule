@@ -1,11 +1,8 @@
 <template>
   <div class="detail" v-if="resource">
-    <!-- 返回按钮 -->
+    <!-- 返回按钮（右侧，无箭头） -->
     <div class="back-section">
-      <button class="back-btn" @click="goBack">
-        <span class="back-icon">←</span>
-        <span>返回</span>
-      </button>
+      <button class="back-btn" @click="goBack">返回</button>
     </div>
 
     <!-- 资源信息卡 -->
@@ -16,8 +13,8 @@
       <div class="info-content">
         <h1 class="info-title">{{ resource.title || resource.name }}</h1>
         <div class="info-tags">
-          <span class="tag category">{{ resource.category }}</span>
-          <span class="tag views">👁 {{ resource.views || 0 }}</span>
+          <span class="tag category">{{ categoryLabel }}</span>
+          <span class="tag views">👁 {{ resource.views || resource.clicks || 0 }}</span>
         </div>
       </div>
     </div>
@@ -28,48 +25,43 @@
       <p class="section-content">{{ resource.description || resource.desc || '暂无介绍' }}</p>
     </div>
 
-    <!-- 应用截图 -->
-    <div class="section-card" v-if="resource.screenshot">
+    <!-- 应用截图（支持多图） -->
+    <div class="section-card" v-if="screenshots.length">
       <h3 class="section-title">📸 应用截图</h3>
-      <img :src="resource.screenshot" class="screenshot" alt="截图" loading="lazy">
-    </div>
-
-    <!-- 下载地址 -->
-    <div class="section-card">
-      <h3 class="section-title">📥 下载地址</h3>
-      <div class="download-list">
-        <a
-          v-for="(link, index) in panLinks"
-          :key="index"
-          :href="link.url"
-          target="_blank"
-          class="download-item"
-        >
-          <div class="download-icon" :style="{ background: link.gradient }">
-            {{ link.name.charAt(0) }}
-          </div>
-          <div class="download-info">
-            <span class="download-name">{{ link.name }}</span>
-            <span class="download-url">{{ truncateUrl(link.url) }}</span>
-          </div>
-          <span class="download-arrow">→</span>
-        </a>
+      <div class="screenshots">
+        <img v-for="(src, i) in screenshots" :key="i" :src="src" class="screenshot" alt="截图" loading="lazy">
       </div>
     </div>
 
-    <!-- 底部操作栏 -->
-    <div class="bottom-actions">
-      <button class="action-btn fav" :class="{ active: isFav }" @click="toggleFav">
-        {{ isFav ? '⭐ 已收藏' : '☆ 收藏' }}
-      </button>
-      <a
-        v-if="primaryLink"
-        :href="primaryLink.url"
-        target="_blank"
-        class="action-btn primary"
-      >
-        立即下载
-      </a>
+    <!-- 下载地址（收藏按钮内嵌标题行右侧） -->
+    <div class="section-card">
+      <div class="download-header">
+        <h3 class="section-title">📥 下载地址</h3>
+        <button class="fav-inline" :class="{ active: isFav }" @click="toggleFav">
+          {{ isFav ? '⭐ 已收藏' : '☆ 收藏' }}
+        </button>
+      </div>
+      <template v-if="panLinks.length">
+        <div class="download-list">
+          <a
+            v-for="(link, index) in panLinks"
+            :key="index"
+            :href="link.url"
+            target="_blank"
+            class="download-item"
+          >
+            <div class="download-icon" :style="{ background: link.gradient }">
+              {{ link.name.charAt(0) }}
+            </div>
+            <div class="download-info">
+              <span class="download-name">{{ link.name }}</span>
+              <span class="download-url">{{ truncateUrl(link.url) }}</span>
+            </div>
+            <span class="download-btn">下载</span>
+          </a>
+        </div>
+      </template>
+      <p v-else class="no-download">暂无下载地址</p>
     </div>
   </div>
 
@@ -84,9 +76,23 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../utils/api'
 
+defineOptions({ name: 'Detail' })
+
 const route = useRoute()
 const router = useRouter()
 const resource = ref(null)
+
+const categoryMap = {
+  software: '软件资源',
+  learning: '学习资源',
+  study: '学习资料',
+  movie: '娱乐影视'
+}
+
+const categoryLabel = computed(() => {
+  const cat = resource.value?.category || ''
+  return categoryMap[cat] || cat
+})
 
 const initials = computed(() => {
   const name = resource.value?.title || resource.value?.name || '?'
@@ -105,11 +111,42 @@ const gradient = computed(() => {
   return `linear-gradient(135deg, ${c1}, ${c2})`
 })
 
+// 支持多张截图（字符串、JSON字符串数组、或原生数组）
+const screenshots = computed(() => {
+  if (!resource.value) return []
+  const s = resource.value.screenshot
+  if (!s) return []
+  if (Array.isArray(s)) return s.filter(Boolean)
+  // 尝试解析 JSON 字符串（D1 兼容存储格式）
+  if (typeof s === 'string' && s.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(s)
+      if (Array.isArray(parsed)) return parsed.filter(x => x && typeof x === 'string' && x.startsWith('http'))
+    } catch(e) { /* 不是有效 JSON，走下面的逗号分割 */ }
+  }
+  // 逗号分隔的多图
+  if (typeof s === 'string' && s.includes(',')) {
+    return s.split(',').map(x => x.trim()).filter(x => x.startsWith('http') && !/static\/images|headtxt|comment|avatar|vdimgck|qlogo|userup\/face|default_head_img|loader\.gif|logo|flogo|captcha|\/plus\/|allimg\/19\d{4}\//.test(x))
+  }
+  // 单图：过滤掉垃圾图片
+  const single = String(s).trim()
+  if (single.startsWith('http') && !/static\/images|headtxt|comment|avatar|vdimgck|qlogo|userup\/face|default_head_img|loader\.gif|logo|flogo|captcha|\/plus\/|allimg\/19\d{4}\//.test(single)) {
+    return [single]
+  }
+  return []
+})
+
 const panLinks = computed(() => {
   if (!resource.value) return []
-  if (resource.value.panLinks) {
-    return resource.value.panLinks.map((link, i) => ({
+  let raw = resource.value.panLinks
+  // 兼容 D1 存储的 JSON 字符串
+  if (typeof raw === 'string' && raw.startsWith('[')) {
+    try { raw = JSON.parse(raw) } catch(e) { /* 不是有效JSON */ }
+  }
+  if (raw && Array.isArray(raw) && raw.length) {
+    return raw.map((link, i) => ({
       ...link,
+      url: link.url || link.link || '',
       gradient: getLinkGradient(i)
     }))
   }
@@ -162,8 +199,8 @@ function truncateUrl(url) {
 
 async function loadResource() {
   try {
-    const data = await api.getResource(route.params.id)
-    resource.value = data
+    const res = await api.getResource(route.params.id)
+    resource.value = res.data || res
   } catch (error) {
     console.error('加载失败:', error)
   }
@@ -193,46 +230,48 @@ onMounted(loadResource)
   max-width: 800px;
   margin: 0 auto;
   padding: 20px;
-  padding-bottom: 100px;
   min-height: 100vh;
-  background: #0d1117;
+  /* 透明背景，露出页面星空背景 */
+  background: transparent;
 }
 
-/* 返回区域 */
+/* 返回区域 —— 右对齐 */
 .back-section {
-  margin-bottom: 20px;
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
 }
 
 .back-btn {
   display: flex;
   align-items: center;
-  gap: 6px;
   background: none;
   border: none;
   color: #8b949e;
   font-size: 14px;
   cursor: pointer;
-  padding: 8px 0;
-  transition: color 0.2s;
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: color 0.2s, background 0.2s;
 }
 
 .back-btn:hover {
   color: #c9d1d9;
+  background: rgba(255, 255, 255, 0.05);
 }
 
-.back-icon {
-  font-size: 18px;
-}
-
-/* 信息卡 */
+/* 信息卡 —— 毛玻璃 */
 .info-card {
   display: flex;
   align-items: center;
   padding: 24px;
-  background: #161b22;
+  background: rgba(22, 27, 34, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-radius: 20px;
   margin-bottom: 16px;
-  border: 1px solid #21262d;
+  border: 1px solid rgba(48, 54, 61, 0.6);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
 }
 
 .info-icon {
@@ -281,16 +320,19 @@ onMounted(loadResource)
 
 .tag.views {
   color: #8b949e;
-  background: #21262d;
+  background: rgba(33, 38, 45, 0.8);
 }
 
-/* 内容卡片 */
+/* 内容卡片 —— 毛玻璃 */
 .section-card {
-  background: #161b22;
+  background: rgba(22, 27, 34, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   padding: 20px;
   border-radius: 16px;
   margin-bottom: 16px;
-  border: 1px solid #21262d;
+  border: 1px solid rgba(48, 54, 61, 0.6);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
 }
 
 .section-title {
@@ -306,10 +348,71 @@ onMounted(loadResource)
   font-size: 15px;
 }
 
+/* 多图展示 */
+.screenshots {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .screenshot {
   width: 100%;
   border-radius: 12px;
   margin-top: 10px;
+}
+
+/* 下载区域头部（标题 + 收藏） */
+.download-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.download-header .section-title {
+  margin-bottom: 0;
+}
+
+.fav-inline {
+  font-size: 13px;
+  padding: 6px 16px;
+  border-radius: 20px;
+  border: 1px solid #30363d;
+  background: rgba(28, 33, 40, 0.9);
+  color: #8b949e;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.fav-inline:hover {
+  border-color: #f59e0b;
+  color: #f59e0b;
+}
+
+.fav-inline.active {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+/* 无下载提示 */
+.no-download {
+  color: #6e7681;
+  font-size: 14px;
+  text-align: center;
+  padding: 12px 0;
+}
+
+.source-link {
+  color: #3b82f6;
+  text-decoration: none;
+  font-size: 15px;
+}
+
+.source-link:hover {
+  text-decoration: underline;
 }
 
 /* 下载列表 */
@@ -323,15 +426,18 @@ onMounted(loadResource)
   display: flex;
   align-items: center;
   padding: 14px;
-  background: #1c2128;
+  background: rgba(28, 33, 40, 0.7);
+  backdrop-filter: blur(10px);
   border-radius: 14px;
   text-decoration: none;
   color: #e6edf3;
-  transition: background 0.2s;
+  transition: background 0.2s, transform 0.15s;
+  border: 1px solid rgba(48, 54, 61, 0.4);
 }
 
 .download-item:hover {
-  background: #21262d;
+  background: rgba(33, 38, 45, 0.85);
+  transform: translateX(4px);
 }
 
 .download-icon {
@@ -369,61 +475,22 @@ onMounted(loadResource)
   text-overflow: ellipsis;
 }
 
-.download-arrow {
-  color: #3b82f6;
-  font-size: 18px;
-  margin-left: 10px;
-}
-
-/* 底部操作栏 */
-.bottom-actions {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  gap: 12px;
-  padding: 16px 20px;
-  background: rgba(13, 17, 23, 0.95);
-  backdrop-filter: blur(10px);
-  border-top: 1px solid #21262d;
-  z-index: 100;
-  max-width: 800px;
-  margin: 0 auto;
-}
-
-.action-btn {
-  flex: 1;
-  padding: 14px;
-  border-radius: 12px;
-  border: none;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  text-align: center;
-  text-decoration: none;
-  transition: all 0.2s;
-}
-
-.action-btn.fav {
-  background: #1c2128;
-  color: #8b949e;
-  border: 1px solid #30363d;
-}
-
-.action-btn.fav.active {
-  background: rgba(245, 158, 11, 0.15);
-  color: #f59e0b;
-  border-color: rgba(245, 158, 11, 0.3);
-}
-
-.action-btn.primary {
+/* 下载按钮（替换原来的箭头） */
+.download-btn {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: 10px;
   background: linear-gradient(135deg, #3b82f6, #2563eb);
   color: white;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: opacity 0.2s, transform 0.15s;
 }
 
-.action-btn.primary:hover {
+.download-btn:hover {
   opacity: 0.9;
+  transform: scale(1.05);
 }
 
 /* 加载 */
@@ -436,7 +503,7 @@ onMounted(loadResource)
 .spinner {
   width: 44px;
   height: 44px;
-  border: 3px solid #21262d;
+  border: 3px solid rgba(33, 38, 45, 0.8);
   border-top-color: #3b82f6;
   border-radius: 50%;
   animation: spin 1s linear infinite;

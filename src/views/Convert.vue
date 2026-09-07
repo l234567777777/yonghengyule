@@ -134,6 +134,8 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 
+defineOptions({ name: 'Convert' })
+
 const API_BASE = 'https://cleverutils.com/api/v1'
 
 const convertTypes = [

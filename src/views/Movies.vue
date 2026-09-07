@@ -162,9 +162,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onActivated } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { api } from '../utils/api'
 import ModalCard from '../components/ModalCard.vue'
+
+const route = useRoute()
+const router = useRouter()
 
 // 4个外部影视站
 const externalSearchSites = [
@@ -313,7 +317,27 @@ function changePage(page) {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
-onMounted(loadAllMovies)
+onMounted(async () => {
+  await loadAllMovies()
+  // 从详情页返回时若组件被重建（如硬刷新），按 URL 页码恢复到当前页
+  const p = Number(route.query.page)
+  if (p >= 1 && p <= totalPages.value) currentPage.value = p
+  window.scrollTo({ top: 0 })
+})
+
+// keep-alive 缓存的组件返回时只触发 onActivated（不重跑 onMounted），必须在此恢复页码
+onActivated(() => {
+  const p = Number(route.query.page)
+  if (p >= 1 && p <= totalPages.value) currentPage.value = p
+})
+
+// 翻页时把当前页码写入 URL，保证从详情返回/刷新后回到当前页
+watch(currentPage, (p) => {
+  const q = { ...route.query }
+  if (p > 1) q.page = String(p)
+  else delete q.page
+  router.replace({ query: q })
+})
 </script>
 
 <style scoped>

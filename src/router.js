@@ -23,7 +23,13 @@ const routes = [
 
 const router = createRouter({
   history: createWebHashHistory(),
-  routes
+  routes,
+  scrollBehavior(to, from, savedPosition) {
+    // 进入详情页回到顶部；从详情返回列表时恢复到之前的滚动位置
+    if (to.name === 'Detail') return { top: 0 }
+    if (savedPosition) return savedPosition
+    return { top: 0 }
+  }
 })
 
 router.beforeEach((to, from, next) => {

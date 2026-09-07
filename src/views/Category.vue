@@ -104,7 +104,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onActivated } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../utils/api'
 import ResourceCard from '../components/ResourceCard.vue'
@@ -234,7 +234,26 @@ watch(categoryType, () => {
   loadResources()
 })
 
-onMounted(loadResources)
+onMounted(async () => {
+  // 从详情页返回时若组件被重建（如硬刷新），按 URL 页码恢复到当前页
+  const p = Number(route.query.page)
+  if (p >= 1) currentPage.value = p
+  await loadResources()
+})
+
+// keep-alive 缓存的组件返回时只触发 onActivated（不重跑 onMounted），必须在此恢复页码
+onActivated(() => {
+  const p = Number(route.query.page)
+  if (p >= 1) currentPage.value = p
+})
+
+// 翻页时把当前页码写入 URL，保证从详情返回/刷新后回到当前页
+watch(currentPage, (p) => {
+  const q = { ...route.query }
+  if (p > 1) q.page = String(p)
+  else delete q.page
+  router.replace({ query: q })
+})
 </script>
 
 <style scoped>

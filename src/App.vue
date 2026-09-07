@@ -1,7 +1,7 @@
 <template>
   <div class="app" :class="{ 'light-theme': !isDark }">
     <!-- 顶部导航栏 -->
-    <header class="top-nav" v-if="showNav">
+    <header class="top-nav" v-if="showNav" :class="{ 'nav-solid': scrolled }">
       <div class="nav-content">
         <!-- Logo -->
         <router-link to="/" class="logo-section">
@@ -23,6 +23,61 @@
 
         <!-- 右侧操作区 -->
         <div class="nav-actions">
+          <!-- 天气板块：悬浮显示详情卡片 -->
+          <div
+            class="weather-widget"
+            :class="{ open: weatherOpen }"
+            @mouseenter="weatherOpen = true"
+            @mouseleave="weatherOpen = false"
+          >
+            <button class="action-btn weather-btn" @click="weatherOpen = !weatherOpen">
+              <span class="weather-icon">{{ weather?.nowIcon || '🌍' }}</span>
+              <span class="btn-text weather-text">
+                <template v-if="weather">{{ weather.city }} {{ Math.round(weather.nowTemp) }}°</template>
+                <template v-else>{{ weatherLoading ? '天气…' : '天气' }}</template>
+              </span>
+            </button>
+
+            <!-- 下拉详情卡片 -->
+            <transition name="wdrop">
+              <div class="weather-dropdown" v-if="weatherOpen">
+                <template v-if="weather">
+                  <div class="wd-head">
+                    <span class="wd-city">{{ weather.city }}</span>
+                    <span class="wd-time">{{ weather.updatedAt }}更新</span>
+                  </div>
+                  <div class="wd-now">
+                    <div class="wd-temp">{{ Math.round(weather.nowTemp) }}<span class="wd-deg">°</span></div>
+                    <div class="wd-now-right">
+                      <div class="wd-desc">{{ weather.nowIcon }} {{ weather.nowText }}</div>
+                      <div class="wd-range">今日 {{ weather.today.min }}° ~ {{ weather.today.max }}°</div>
+                    </div>
+                  </div>
+                  <div class="wd-grid">
+                    <div class="wd-cell">
+                      <div class="wd-label">今日气温</div>
+                      <div class="wd-value">{{ weather.today.min }}/{{ weather.today.max }}°</div>
+                    </div>
+                    <div class="wd-cell">
+                      <div class="wd-label">明日气温</div>
+                      <div class="wd-value">{{ weather.tomorrow.min }}/{{ weather.tomorrow.max }}°</div>
+                    </div>
+                  </div>
+                  <div class="wd-days">
+                    <div class="wd-day" v-for="(d, i) in weather.days" :key="i">
+                      <span class="wd-day-date">{{ d.label }}</span>
+                      <span class="wd-day-icon">{{ d.icon }}</span>
+                      <span class="wd-day-temp">{{ d.min }}/{{ d.max }}°</span>
+                    </div>
+                  </div>
+                  <div class="wd-src">数据来源 Open-Meteo</div>
+                </template>
+                <div class="wd-loading" v-else-if="weatherLoading">天气加载中…</div>
+                <div class="wd-loading" v-else>天气获取失败</div>
+              </div>
+            </transition>
+          </div>
+
           <router-link to="/favorites" class="action-btn" title="收藏">
             <span>⭐</span>
             <span class="btn-text">收藏</span>
@@ -41,14 +96,18 @@
 
     <!-- 页面内容 -->
     <main class="main-content" :class="{ 'no-nav': !showNav }">
-      <router-view />
+      <router-view v-slot="{ Component }">
+        <keep-alive :exclude="['Detail', 'Profile', 'Login', 'Convert']">
+          <component :is="Component" />
+        </keep-alive>
+      </router-view>
     </main>
 
     <!-- 页脚免责 -->
     <footer class="site-footer">
       <div class="footer-inner">
         <div class="footer-disclaimer">
-          ⚠️ <strong>免责声明：</strong>本站为个人资源导航分享站点，所有资源均来自互联网公开收集，仅供学习交流与个人研究使用，请勿用于商业用途。资源版权归原作者及发布平台所有，如涉及版权问题请及时联系删除。本站不对任何因使用本站资源造成的任何后果承担责任。联系邮箱：<a href="mailto:ss@nodeloc.cc" class="footer-link">ss@nodeloc.cc</a>
+          ⚠️ <strong>免责声明：</strong>本站为个人资源导航分享站点，所有资源均来自互联网公开收集，仅供学习交流与个人研究使用，请勿用于商业用途。资源版权归原作者及发布平台所有，如涉及版权问题请及时联系删除。本站不对任何因使用本站资源造成的任何后果承担责任。联系邮箱：<a href="mailto:a520@loc.cc" class="footer-link">a520@loc.cc</a>
         </div>
         <div class="footer-copy">
           <span>🔗 <a href="https://a777.cc.cd" target="_blank" class="footer-link">友情链接</a></span>
@@ -57,22 +116,92 @@
         </div>
       </div>
     </footer>
+
+    <!-- 登录过期提示 -->
+    <div class="auth-toast" v-if="authExpiredMsg">
+      <span class="auth-toast-text">{{ authExpiredMsg }}</span>
+      <button class="auth-toast-btn" @click="authExpiredMsg = ''">知道了</button>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()
 const router = useRouter()
 
+// 30 天未访问 = 自动退出登录
+const INACTIVITY_MS = 30 * 24 * 60 * 60 * 1000
+
 const showNav = computed(() => {
   return route.path !== '/login'
 })
 
+// 登录过期提示
+const authExpiredMsg = ref('')
+
+// 页面滚动状态：控制顶部导航背景
+const scrolled = ref(false)
+function onScroll() {
+  scrolled.value = window.scrollY > 80
+}
+
+// 记录本次访问时间（每次进入/切换页面都刷新）
+function touchActive() {
+  authVersion.value++
+  try {
+    localStorage.setItem('lastActive', String(Date.now()))
+  } catch (e) {}
+}
+
+// 启动时检测：超过 30 天没访问 → 清除登录态
+function enforceInactivityLogout() {
+  const token = localStorage.getItem('token')
+  if (!token) return  // 没登录态不处理
+
+  const last = Number(localStorage.getItem('lastActive') || 0)
+
+  // 首次访问 / localStorage 没记录 → 把这一刻当作上次活动时间，不弹过期
+  // （常见于：刚登录、清过浏览器数据、首次安装）
+  if (!last) {
+    touchActive()
+    return
+  }
+
+  // 刷新活动时间（30 天有活动就当有效）
+  touchActive()
+
+  // 真正超过 30 天才视为过期 → 静默清登录态并提示
+  if (Date.now() - last > INACTIVITY_MS) {
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+    localStorage.removeItem('lastActive')
+    authExpiredMsg.value = '登录状态已过期（超过 30 天未访问），请重新登录'
+    authVersion.value++
+  }
+}
+
+// 暴露给登录 / 注册成功后调用，把"这一刻"记成最后活动时间
+function markJustLoggedIn() {
+  touchActive()
+}
+
+// 显式退出登录（个人中心、过期提示）
+function doLogout() {
+  localStorage.removeItem('token')
+  localStorage.removeItem('user')
+  localStorage.removeItem('lastActive')
+  authVersion.value++
+}
+
+// 登录态版本号：登录/登出后强制刷新导航栏显示
+const authVersion = ref(0)
+
 // 当前登录用户
 const currentUser = computed(() => {
+  authVersion.value
   try {
     return JSON.parse(localStorage.getItem('user') || 'null')
   } catch {
@@ -80,9 +209,117 @@ const currentUser = computed(() => {
   }
 })
 
+function onStorageChange(e) {
+  if (e.key === 'user' || e.key === 'token') authVersion.value++
+}
+
+// 后端返回 401（token 失效/被踢）时也退出登录
+function onAuthExpired(e) {
+  const hadToken = localStorage.getItem('token')
+  localStorage.removeItem('token')
+  localStorage.removeItem('user')
+  localStorage.removeItem('lastActive')
+  authVersion.value++
+  if (hadToken) {
+    authExpiredMsg.value = (e && e.detail && e.detail.reason === 'inactive')
+      ? '登录状态已过期（超过 30 天未访问），请重新登录'
+      : '登录已失效，请重新登录'
+  }
+}
+
 const userInitials = computed(() => {
   return currentUser.value?.username?.substring(0, 2).toUpperCase() || '?'
 })
+
+// ==================== 天气板块 ====================
+// WMO 天气码 → 中文描述 + 图标
+const WMO = {
+  0: ['晴', '☀️'], 1: ['晴间多云', '🌤️'], 2: ['多云', '⛅'], 3: ['阴', '☁️'],
+  45: ['雾', '🌫️'], 48: ['雾凇', '🌫️'],
+  51: ['毛毛雨', '🌦️'], 53: ['毛毛雨', '🌦️'], 55: ['毛毛雨', '🌦️'],
+  56: ['冻毛毛雨', '🌧️'], 57: ['冻毛毛雨', '🌧️'],
+  61: ['小雨', '🌧️'], 63: ['中雨', '🌧️'], 65: ['大雨', '🌧️'],
+  66: ['冻雨', '🌧️'], 67: ['冻雨', '🌧️'],
+  71: ['小雪', '🌨️'], 73: ['中雪', '🌨️'], 75: ['大雪', '❄️'], 77: ['雪粒', '🌨️'],
+  80: ['阵雨', '🌦️'], 81: ['阵雨', '🌧️'], 82: ['强阵雨', '⛈️'],
+  85: ['阵雪', '🌨️'], 86: ['阵雪', '❄️'],
+  95: ['雷阵雨', '⛈️'], 96: ['雷阵雨伴冰雹', '⛈️'], 99: ['雷阵雨伴冰雹', '⛈️']
+}
+function wmoText(code) { return (WMO[code] || ['未知', '🌡️'])[0] }
+function wmoIcon(code) { return (WMO[code] || ['未知', '🌡️'])[1] }
+
+// IP 定位失败时的默认城市（随州）
+const DEFAULT_LOC = { city: '随州', latitude: 31.6902, longitude: 113.3896 }
+
+const weather = ref(null)
+const weatherLoading = ref(false)
+const weatherOpen = ref(false)
+const WEATHER_CACHE_MS = 30 * 60 * 1000  // 30 分钟缓存
+
+async function loadWeather(force) {
+  // 缓存有效期内不重复请求
+  try {
+    const cached = JSON.parse(localStorage.getItem('weatherCache') || 'null')
+    if (!force && cached && Date.now() - cached.ts < WEATHER_CACHE_MS) {
+      weather.value = cached.data
+      return
+    }
+  } catch (e) {}
+
+  weatherLoading.value = true
+  try {
+    // 1) IP 定位拿城市与坐标，失败回退默认城市
+    let loc = DEFAULT_LOC
+    try {
+      const ipRes = await fetch('https://ipapi.co/json/', { signal: AbortSignal.timeout(5000) })
+      if (ipRes.ok) {
+        const ip = await ipRes.json()
+        if (ip && typeof ip.latitude === 'number' && typeof ip.longitude === 'number') {
+          loc = { city: ip.city || ip.region || DEFAULT_LOC.city, latitude: ip.latitude, longitude: ip.longitude }
+        }
+      }
+    } catch (e) {}
+
+    // 2) Open-Meteo 取当前天气 + 4 天预报（免费无 key）
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}` +
+      `&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min` +
+      `&timezone=auto&forecast_days=4`
+    const wRes = await fetch(url, { signal: AbortSignal.timeout(8000) })
+    if (!wRes.ok) throw new Error('weather http ' + wRes.status)
+    const w = await wRes.json()
+
+    const now = new Date()
+    const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+    const labels = ['今天', '明天', '后天']
+    const days = (w.daily.time || []).map((t, i) => ({
+      label: labels[i] || `${Number(t.slice(5, 7))}/${Number(t.slice(8, 10))}`,
+      icon: wmoIcon(w.daily.weather_code[i]),
+      min: Math.round(w.daily.temperature_2m_min[i]),
+      max: Math.round(w.daily.temperature_2m_max[i])
+    }))
+
+    const data = {
+      city: loc.city,
+      nowTemp: w.current.temperature_2m,
+      nowIcon: wmoIcon(w.current.weather_code),
+      nowText: wmoText(w.current.weather_code),
+      today: days[0] || { min: '--', max: '--' },
+      tomorrow: days[1] || { min: '--', max: '--' },
+      days,
+      updatedAt: hhmm
+    }
+    weather.value = data
+    localStorage.setItem('weatherCache', JSON.stringify({ ts: Date.now(), data }))
+  } catch (e) {
+    // 请求失败时兜底用旧缓存
+    try {
+      const cached = JSON.parse(localStorage.getItem('weatherCache') || 'null')
+      if (cached) weather.value = cached.data
+    } catch (e2) {}
+  } finally {
+    weatherLoading.value = false
+  }
+}
 
 // 导航标签
 const navTabs = [
@@ -125,7 +362,38 @@ onMounted(() => {
     document.body.style.background = '#ffffff'
     document.body.style.color = '#1a1a1a'
   }
+
+  // 30 天未访问自动退出登录
+  enforceInactivityLogout()
+
+  // 天气板块
+  loadWeather()
+
+  // 顶部导航滚动变色
+  onScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('storage', onStorageChange)
+  window.addEventListener('auth-expired', onAuthExpired)
 })
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+  window.removeEventListener('storage', onStorageChange)
+  window.removeEventListener('auth-expired', onAuthExpired)
+})
+
+// 切换页面时刷新活跃时间 + 同步导航栏登录态
+watch(() => route.fullPath, () => {
+  touchActive()
+})
+
+// 暴露给非组件作用域（登录、注册、个人中心登出）调用
+if (typeof window !== 'undefined') {
+  window.__appAuth = {
+    markJustLoggedIn,
+    doLogout
+  }
+}
 </script>
 
 <style scoped>
@@ -179,12 +447,61 @@ onMounted(() => {
   z-index: 100;
   background: transparent;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  transition: border-color 0.3s;
+  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+
+/* 页面下滑后：顶部导航变深色 */
+.top-nav.nav-solid {
+  background: rgba(13, 17, 23, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
 }
 
 .light-theme .top-nav {
   background: transparent;
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.light-theme .top-nav.nav-solid {
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom-color: rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* 登录过期提示条 */
+.auth-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: rgba(22, 27, 34, 0.96);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  max-width: calc(100vw - 32px);
+}
+
+.auth-toast-text {
+  font-size: 14px;
+  color: #f0f6fc;
+}
+
+.auth-toast-btn {
+  padding: 6px 16px;
+  border: none;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .nav-content {
@@ -298,6 +615,196 @@ onMounted(() => {
 .light-theme .action-btn:hover {
   background: rgba(0, 0, 0, 0.04);
   color: #1f2937;
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+/* ==================== 天气板块 ==================== */
+.weather-widget {
+  position: relative;
+}
+
+.weather-btn {
+  border: none;
+  font-family: inherit;
+}
+
+.weather-text {
+  white-space: nowrap;
+}
+
+.weather-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 280px;
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(22, 27, 34, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  color: #c9d1d9;
+  z-index: 1000;
+  cursor: default;
+}
+
+.wd-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.wd-city {
+  font-size: 15px;
+  font-weight: 600;
+  color: #e6edf3;
+}
+
+.wd-time {
+  font-size: 11px;
+  color: #8b949e;
+}
+
+.wd-now {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wd-temp {
+  font-size: 44px;
+  font-weight: 300;
+  line-height: 1;
+  color: #e6edf3;
+}
+
+.wd-deg {
+  font-size: 24px;
+  vertical-align: top;
+}
+
+.wd-now-right {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wd-desc {
+  font-size: 14px;
+  color: #e6edf3;
+}
+
+.wd-range {
+  font-size: 12px;
+  color: #8b949e;
+}
+
+.wd-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wd-label {
+  font-size: 11px;
+  color: #8b949e;
+  margin-bottom: 3px;
+}
+
+.wd-value {
+  font-size: 15px;
+  font-weight: 500;
+  color: #e6edf3;
+}
+
+.wd-days {
+  display: flex;
+  flex-direction: column;
+  padding-top: 10px;
+}
+
+.wd-day {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 0;
+  font-size: 12px;
+}
+
+.wd-day-date {
+  color: #8b949e;
+  width: 64px;
+}
+
+.wd-day-icon {
+  font-size: 15px;
+}
+
+.wd-day-temp {
+  color: #c9d1d9;
+}
+
+.wd-src {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 10px;
+  color: #6e7681;
+  text-align: center;
+}
+
+.wd-loading {
+  padding: 24px 0;
+  text-align: center;
+  font-size: 13px;
+  color: #8b949e;
+}
+
+/* 下拉动画 */
+.wdrop-enter-active, .wdrop-leave-active {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.wdrop-enter-from, .wdrop-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* 浅色主题 */
+.light-theme .weather-dropdown {
+  background: rgba(255, 255, 255, 0.98);
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+  color: #374151;
+}
+
+.light-theme .wd-city,
+.light-theme .wd-desc,
+.light-theme .wd-value,
+.light-theme .wd-temp {
+  color: #111827;
+}
+
+.light-theme .wd-range,
+.light-theme .wd-time,
+.light-theme .wd-label,
+.light-theme .wd-day-date,
+.light-theme .wd-loading {
+  color: #6b7280;
+}
+
+.light-theme .wd-day-temp {
+  color: #374151;
+}
+
+.light-theme .wd-now,
+.light-theme .wd-grid,
+.light-theme .wd-src {
   border-color: rgba(0, 0, 0, 0.08);
 }
 

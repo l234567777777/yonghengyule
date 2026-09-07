@@ -1,5 +1,5 @@
 <template>
-  <div class="resource-card" @click="openModal">
+  <div class="resource-card" @click="goDetail">
     <div class="card-icon" :style="{ background: gradient }">
       {{ initials }}
     </div>
@@ -7,7 +7,7 @@
       <h3 class="card-title">{{ resource.title || resource.name }}</h3>
       <p class="card-desc">{{ resource.description || resource.desc }}</p>
       <div class="card-meta">
-        <span class="card-category">{{ resource.category }}</span>
+        <span class="card-category">{{ categoryLabel }}</span>
         <span class="card-views">👁 {{ resource.views || 0 }}</span>
       </div>
     </div>
@@ -16,32 +16,6 @@
     </button>
   </div>
 
-  <!-- 模态框 -->
-  <Teleport to="body">
-    <Transition name="modal">
-      <div v-if="modalVisible" class="modal-overlay" @click.self="modalVisible = false">
-        <div class="modal-box">
-          <button class="modal-close" @click="modalVisible = false">✕</button>
-          <div class="modal-icon-large" :style="{ background: gradient }">
-            {{ initials }}
-          </div>
-          <div class="modal-body">
-            <h2 class="modal-title">{{ resource.title || resource.name }}</h2>
-            <p v-if="resource.description || resource.desc" class="modal-desc">
-              {{ resource.description || resource.desc }}
-            </p>
-            <div class="modal-tags">
-              <span class="tag category">{{ resource.category }}</span>
-              <span class="tag views">👁 {{ resource.views || 0 }} 次浏览</span>
-            </div>
-            <a :href="detailUrl" target="_blank" class="detail-btn" @click.prevent="goDetail">
-              📄 查看详情
-            </a>
-          </div>
-        </div>
-      </div>
-    </Transition>
-  </Teleport>
 </template>
 
 <script setup>
@@ -56,7 +30,17 @@ const props = defineProps({
 const emit = defineEmits(['toggle-fav'])
 const router = useRouter()
 
-const modalVisible = ref(false)
+const categoryMap = {
+  software: '软件资源',
+  learning: '学习资源',
+  study: '学习资料',
+  movie: '娱乐影视'
+}
+
+const categoryLabel = computed(() => {
+  const cat = props.resource?.category || ''
+  return categoryMap[cat] || cat
+})
 
 const initials = computed(() => {
   const name = props.resource.title || props.resource.name || '?'
@@ -83,15 +67,8 @@ function checkFav() {
 
 checkFav()
 
-const detailUrl = computed(() => `/detail/${props.resource.id}`)
-
-function openModal() {
-  modalVisible.value = true
-}
-
 function goDetail() {
-  modalVisible.value = false
-  setTimeout(() => router.push(`/detail/${props.resource.id}`), 200)
+  router.push(`/detail/${props.resource.id}`)
 }
 
 function toggleFav() {
@@ -116,18 +93,21 @@ function toggleFav() {
   display: flex;
   align-items: center;
   padding: 16px;
-  background: #1c2128;
+  background: rgba(22, 27, 34, 0.8);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border-radius: 16px;
   cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-  border: 1px solid #21262d;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, background 0.2s;
+  border: 1px solid rgba(48, 54, 61, 0.5);
   gap: 14px;
 }
 
 .resource-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  border-color: #3b82f6;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  border-color: rgba(59, 130, 246, 0.5);
+  background: rgba(22, 27, 34, 0.92);
 }
 
 .card-icon {

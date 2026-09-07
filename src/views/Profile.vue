@@ -56,6 +56,8 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
+defineOptions({ name: 'Profile' })
+
 const router = useRouter()
 
 const user = computed(() => {
@@ -107,6 +109,7 @@ function logout() {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     localStorage.removeItem('favorites')
+    localStorage.removeItem('lastActive')
     router.replace('/login')
   }
 }
