@@ -600,6 +600,16 @@
     .dc-cat-tab { cursor: pointer; font-size: 13px; color: #8b949e; padding: 8px 18px; background: #161b22; border: 1px solid #30363d; border-radius: 10px; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); font-weight: 500; letter-spacing: 0.2px; }
     .dc-cat-tab:hover { color: #f0f6fc; background: #21262d; border-color: #484f58; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
     .dc-cat-tab.active { color: #fff; background: linear-gradient(135deg, #1e3a5f, #1a2744); border-color: rgba(59,130,246,0.6); box-shadow: 0 2px 12px rgba(59,130,246,0.25), inset 0 1px 0 rgba(255,255,255,0.05); font-weight: 600; }
+    .dc-cat-tab { position: relative; }
+    .dc-cat-tab:active { cursor: context-menu; }
+    .dc-cat-add-btn { font-size: 13px; color: #8b949e; padding: 8px 14px; background: transparent; border: 1px dashed #30363d; border-radius: 10px; cursor: pointer; transition: all 0.25s; white-space: nowrap; font-weight: 500; letter-spacing: 0.2px; }
+    .dc-cat-add-btn:hover { color: #58a6ff; border-color: #58a6ff; background: rgba(88,166,255,0.08); }
+    /* 分类标签右键菜单 */
+    .dc-cat-menu { position: fixed; z-index: 9999; min-width: 140px; background: #161b22; border: 1px solid #30363d; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); padding: 4px; display: none; }
+    .dc-cat-menu.open { display: block; }
+    .dc-cat-menu-item { display: block; width: 100%; text-align: left; background: none; border: none; color: #c9d1d9; font-size: 13px; padding: 8px 12px; border-radius: 6px; cursor: pointer; transition: background 0.15s; }
+    .dc-cat-menu-item:hover { background: #21262d; color: #fff; }
+    .dc-cat-menu-item.danger:hover { background: rgba(248,81,73,0.18); color: #f85149; }
     .dc-toolbar-actions { display: flex; gap: 12px; align-items: center; }
 
     /* ====== 默认卡片管理 - 网格布局（优化版） ====== */
@@ -837,15 +847,14 @@
     <div class="dc-cat-bar">
       <span class="dc-cat-label">📂 分类</span>
         <div class="dc-cat-tabs" id="dcCatTabs">
-          <button class="dc-cat-tab active" data-cat="home" onclick="dcSelectCat(this,'home')">🏠 主页</button>
-          <button class="dc-cat-tab" data-cat="ai" onclick="dcSelectCat(this,'ai')">🤖 AI工具</button>
-          <button class="dc-cat-tab" data-cat="cloud" onclick="dcSelectCat(this,'cloud')">☁️ 云服务</button>
-          <button class="dc-cat-tab" data-cat="container" onclick="dcSelectCat(this,'container')">🐳 容器运维</button>
-          <button class="dc-cat-tab" data-cat="software" onclick="dcSelectCat(this,'software')">💻 软件工具</button>
-          <button class="dc-cat-tab" data-cat="tools" onclick="dcSelectCat(this,'tools')">🔧 在线工具</button>
-          <button class="dc-cat-tab" data-cat="learning" onclick="dcSelectCat(this,'learning')">📚 学习资源</button>
-          <button class="dc-cat-tab" data-cat="mail" onclick="dcSelectCat(this,'mail')">📧 邮箱域名</button>
+          <!-- 动态渲染分类标签 -->
         </div>
+        <button class="dc-cat-add-btn" onclick="dcAddCat()" title="新增分类">+ 新增</button>
+      </div>
+      <!-- 分类标签右键菜单 -->
+      <div class="dc-cat-menu" id="dcCatMenu">
+        <button class="dc-cat-menu-item" onclick="dcCatMenuEdit()">✏️ 修改名称</button>
+        <button class="dc-cat-menu-item danger" onclick="dcCatMenuDelete()">🗑️ 删除分类</button>
       </div>
       <div id="dcLoading" style="text-align:center;padding:50px 20px;color:#8b949e;font-size:14px"><div style="display:inline-flex;align-items:center;gap:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>正在加载卡片数据...</div></div>
       <div id="dcEmpty" style="display:none;text-align:center;padding:50px 20px;color:#6e7681;font-size:14px">📭 暂无卡片，点击右上角"+ 添加卡片"开始</div>
@@ -1071,10 +1080,52 @@
 
   <script>
     // ==================== 配置 ====================
-    var ADMIN_PASSWORD = 'admin123';
     var STORAGE_KEY = 'resourceNavData';
     var API_BASE_KEY = 'resourceNavApiBase';
     var API_ENABLED_KEY = 'resourceNavApiEnabled';
+
+    // 管理员 Token（服务端校验，前端不再硬编码明文密码）
+    var ADMIN_TOKEN_KEY = 'adminApiToken';
+    var ADMIN_TOKEN_VERSION = 'v1';
+    var ADMIN_TOKEN_VERSION_KEY = 'adminApiTokenVersion';
+
+    // 全局 fetch 包装：凡是发往 API_BASE 的请求自动带上管理员 Token；
+    // 若返回 401（Token 失效）则强制回到登录页
+    (function() {
+      var __origFetch = window.fetch ? window.fetch.bind(window) : null;
+      if (!__origFetch) return;
+      window.fetch = function(input, init) {
+        init = init || {};
+        var url = typeof input === 'string' ? input : (input && input.url) || '';
+        var base = (API_BASE || '').replace(/\/$/, '');
+        if (base && url.indexOf(base) === 0) {
+          var t = localStorage.getItem(ADMIN_TOKEN_KEY);
+          if (t) {
+            init.headers = init.headers || {};
+            var hasAuth = false;
+            if (init.headers instanceof Headers) {
+              hasAuth = init.headers.has('Authorization');
+            } else {
+              for (var k in init.headers) {
+                if (String(k).toLowerCase() === 'authorization') { hasAuth = true; break; }
+              }
+            }
+            if (!hasAuth) {
+              if (init.headers instanceof Headers) init.headers.set('Authorization', 'Bearer ' + t);
+              else init.headers['Authorization'] = 'Bearer ' + t;
+            }
+          }
+        }
+        return __origFetch(input, init).then(function(resp) {
+          if (resp.status === 401 && base && url.indexOf(base) === 0 && !window.__adminLoginShown) {
+            window.__adminLoginShown = true;
+            localStorage.removeItem(ADMIN_TOKEN_KEY);
+            showLoginForce();
+          }
+          return resp;
+        });
+      };
+    })();
 
     // Cloudflare Worker API 地址(默认空,使用本地存储)
     var API_BASE = 'https://api.a520.cc.cd';
@@ -1117,11 +1168,13 @@
     async function apiRequest(url, options) {
       options = options || {};
       const fullUrl = API_BASE + url;
+      const headers = { 'Content-Type': 'application/json' };
+      // 携带管理员 token（/api/config 等写接口已在 Worker 侧加鉴权，缺 token 会 401）
+      var _tk = localStorage.getItem(ADMIN_TOKEN_KEY);
+      if (_tk) headers['Authorization'] = 'Bearer ' + _tk;
       const response = await fetch(fullUrl, {
         method: options.method || 'GET',
-        headers: {
-          'Content-Type': 'application/json'
-        },
+        headers: headers,
         body: options.body ? JSON.stringify(options.body) : null
       });
 
@@ -1239,21 +1292,43 @@
 
     // ==================== 登录相关 ====================
 
-    function login() {
+    async function login() {
       var input = document.getElementById('passwordInput').value;
-      if (input === ADMIN_PASSWORD) {
-        document.getElementById('loginPage').style.display = 'none';
-        document.getElementById('adminPage').style.display = 'block';
-        sessionStorage.setItem('adminLoggedIn', 'true');
-        renderTable();
-        updateStats();
-      } else {
-        document.getElementById('loginError').style.display = 'block';
-        document.getElementById('passwordInput').value = '';
+      var errEl = document.getElementById('loginError');
+      if (!input) {
+        errEl.textContent = '请输入密码';
+        errEl.style.display = 'block';
+        return;
+      }
+      try {
+        var resp = await fetch(API_BASE + '/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: input })
+        });
+        var data = await resp.json().catch(function() { return {}; });
+        if (data.code === 0 && data.token) {
+          localStorage.setItem(ADMIN_TOKEN_KEY, data.token);
+          localStorage.setItem(ADMIN_TOKEN_VERSION_KEY, ADMIN_TOKEN_VERSION);
+          window.__adminLoginShown = false;
+          document.getElementById('loginPage').style.display = 'none';
+          document.getElementById('adminPage').style.display = 'block';
+          errEl.style.display = 'none';
+          document.getElementById('passwordInput').value = '';
+          init();
+        } else {
+          errEl.textContent = data.msg || '密码错误';
+          errEl.style.display = 'block';
+          document.getElementById('passwordInput').value = '';
+        }
+      } catch (e) {
+        errEl.textContent = '登录失败：' + (e.message || '网络错误');
+        errEl.style.display = 'block';
       }
     }
 
     function logout() {
+      localStorage.removeItem(ADMIN_TOKEN_KEY);
       sessionStorage.removeItem('adminLoggedIn');
       document.getElementById('adminPage').style.display = 'none';
       document.getElementById('loginPage').style.display = 'flex';
@@ -1261,8 +1336,19 @@
       document.getElementById('loginError').style.display = 'none';
     }
 
-    // 检查登录状态
-    if (sessionStorage.getItem('adminLoggedIn') === 'true') {
+    function showLoginForce() {
+      var loginPage = document.getElementById('loginPage');
+      var adminPage = document.getElementById('adminPage');
+      if (loginPage) loginPage.style.display = 'flex';
+      if (adminPage) adminPage.style.display = 'none';
+      var errEl = document.getElementById('loginError');
+      if (errEl) { errEl.textContent = '登录已过期，请重新输入密码'; errEl.style.display = 'block'; }
+      var pwdEl = document.getElementById('passwordInput');
+      if (pwdEl) pwdEl.value = '';
+    }
+
+    // 检查登录状态：本地存有有效 Token 则直接进入后台
+    if (localStorage.getItem(ADMIN_TOKEN_KEY)) {
       document.getElementById('loginPage').style.display = 'none';
       document.getElementById('adminPage').style.display = 'block';
       init();
@@ -1360,7 +1446,7 @@
 
       tbody.innerHTML = resources.map(function(res, index) {
         var panLinksHtml = '';
-        if (res.panLinks && res.panLinks.length > 0) {
+        if (Array.isArray(res.panLinks) && res.panLinks.length > 0) {
           panLinksHtml = '<br>' + res.panLinks.filter(function(p) { return p.link; }).map(function(p) {
             return '<span style="color:#9e6a03;font-size:12px;">' + p.name + (p.code ? ' (码:' + p.code + ')' : '') + '</span>';
           }).join('<br>');
@@ -1561,7 +1647,7 @@
 
       panTypes.forEach(function(pan) {
         var found = null;
-        if (res.panLinks) {
+        if (Array.isArray(res.panLinks)) {
           for (var j = 0; j < res.panLinks.length; j++) {
             if (res.panLinks[j].type === pan.type) {
               found = res.panLinks[j];
@@ -1717,7 +1803,7 @@
       document.getElementById('passwordModal').classList.remove('active');
     }
 
-    function changePassword() {
+    async function changePassword() {
       var oldPwd = document.getElementById('oldPassword').value;
       var newPwd = document.getElementById('newPassword').value;
       var confirmPwd = document.getElementById('confirmPassword').value;
@@ -1727,13 +1813,8 @@
       errorEl.style.display = 'none';
       successEl.style.display = 'none';
 
-      if (oldPwd !== ADMIN_PASSWORD) {
-        errorEl.textContent = '当前密码错误';
-        errorEl.style.display = 'block';
-        return;
-      }
-      if (!newPwd) {
-        errorEl.textContent = '请输入新密码';
+      if (!oldPwd || !newPwd) {
+        errorEl.textContent = '请输入当前密码和新密码';
         errorEl.style.display = 'block';
         return;
       }
@@ -1743,19 +1824,31 @@
         return;
       }
 
-      ADMIN_PASSWORD = newPwd;
-      localStorage.setItem('adminPassword', newPwd);
-      successEl.style.display = 'block';
-
-      setTimeout(function() {
-        closePasswordModal();
-      }, 1500);
+      try {
+        var resp = await fetch(API_BASE + '/api/admin/change-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ oldPassword: oldPwd, newPassword: newPwd })
+        });
+        var data = await resp.json().catch(function() { return {}; });
+        if (data.code === 0) {
+          if (data.token) localStorage.setItem(ADMIN_TOKEN_KEY, data.token);
+          successEl.style.display = 'block';
+          setTimeout(function() { closePasswordModal(); }, 1500);
+        } else {
+          errorEl.textContent = data.msg || '修改失败';
+          errorEl.style.display = 'block';
+        }
+      } catch (e) {
+        errorEl.textContent = '修改失败：' + (e.message || '网络错误');
+        errorEl.style.display = 'block';
+      }
     }
 
-    // 加载保存的密码
-    var savedPassword = localStorage.getItem('adminPassword');
-    if (savedPassword) {
-      ADMIN_PASSWORD = savedPassword;
+    // 管理员 Token 版本变更时作废本地旧 Token，避免旧 Token 一直有效
+    if (localStorage.getItem(ADMIN_TOKEN_VERSION_KEY) !== ADMIN_TOKEN_VERSION) {
+      localStorage.removeItem(ADMIN_TOKEN_KEY);
+      localStorage.setItem(ADMIN_TOKEN_VERSION_KEY, ADMIN_TOKEN_VERSION);
     }
 
     // ==================== API 配置 ====================
@@ -2434,12 +2527,127 @@
 
     // ==================== 默认卡片管理 ====================
     var dcAllData = {};
+    // 分类标签显示名映射（key → 显示名，含 emoji）
+    var dcCategoryLabels = {
+      'home': '🏠 主页',
+      'ai': '🤖 AI工具',
+      'cloud': '☁️ 云服务',
+      'tools': '🔧 在线工具',
+      'learning': '📚 学习资源',
+      'mail': '📧 邮箱域名'
+    };
     var dcCurrentCards = [];
     var dcEditIndex = -1; // 当前编辑的卡片索引
     var dcDragIndex = -1; // 拖拽源索引
+    var dcCatDragKey = null;
+    var dcJustDragged = false; // 防止拖拽松手后 click 触发重载
     var dcCurrentCat = 'home'; // 当前选中的分类
 
+    // ---- 分类标签管理 ----
+    function dcRenderTabs() {
+      var container = document.getElementById('dcCatTabs');
+      if (!container) return;
+      // 只显示 dcAllData 里存在的分类，避免空分类幽灵标签
+      var allKeys = Object.keys(dcAllData);
+      var html = '';
+      for (var k = 0; k < allKeys.length; k++) {
+        var ck = allKeys[k];
+        var label = dcCategoryLabels[ck] || ck;
+        var active = (ck === dcCurrentCat) ? ' active' : '';
+        html += '<button class="dc-cat-tab' + active + '" data-cat="' + dcEsc(ck) + '" draggable="true" onclick="dcSelectCat(this,\'' + dcEsc(ck) + '\')" oncontextmenu="event.preventDefault();dcShowCatMenu(event,\'' + dcEsc(ck) + '\')" ondragstart="dcOnCatDragStart(event,\'' + dcEsc(ck) + '\')" ondragover="event.preventDefault();dcOnCatDragOver(event)" ondrop="event.preventDefault();dcOnCatDrop(event,\'' + dcEsc(ck) + '\')" ondragend="dcOnCatDragEnd(event)">' + dcEsc(label) + '</button>';
+      }
+      container.innerHTML = html;
+    }
+
+    // 分类标签右键菜单
+    var dcCatMenuCat = null;
+    function dcShowCatMenu(e, catKey) {
+      var menu = document.getElementById('dcCatMenu');
+      if (!menu) return;
+      dcCatMenuCat = catKey;
+      menu.style.display = 'block';
+      menu.classList.add('open');
+      // 防溢出：靠近右/下边界时调整位置
+      var mw = menu.offsetWidth, mh = menu.offsetHeight;
+      var x = e.clientX, y = e.clientY;
+      if (x + mw > window.innerWidth) x = window.innerWidth - mw - 6;
+      if (y + mh > window.innerHeight) y = window.innerHeight - mh - 6;
+      menu.style.left = x + 'px';
+      menu.style.top = y + 'px';
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    function dcHideCatMenu() {
+      var menu = document.getElementById('dcCatMenu');
+      if (menu) { menu.style.display = 'none'; menu.classList.remove('open'); }
+      dcCatMenuCat = null;
+    }
+    function dcCatMenuEdit() {
+      var catKey = dcCatMenuCat;
+      dcHideCatMenu();
+      if (!catKey) return;
+      dcStartEditCatLabel(catKey);
+    }
+    function dcCatMenuDelete() {
+      var catKey = dcCatMenuCat;
+      dcHideCatMenu();
+      if (!catKey) return;
+      dcDeleteCat(catKey);
+    }
+    // 点击页面其它地方 / 滚动 / Esc 关闭菜单
+    document.addEventListener('click', function(e) {
+      var menu = document.getElementById('dcCatMenu');
+      if (menu && menu.classList.contains('open') && !menu.contains(e.target)) dcHideCatMenu();
+    });
+    document.addEventListener('scroll', dcHideCatMenu, true);
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') dcHideCatMenu(); });
+
+    function dcStartEditCatLabel(catKey) {
+      var currentLabel = dcCategoryLabels[catKey] || catKey;
+      // 去掉 emoji 前缀用于编辑（保留 emoji 在输入框让用户自己改）
+      var newVal = prompt('修改分类「' + catKey + '」的显示名称：', currentLabel);
+      if (newVal === null) return; // 取消
+      newVal = newVal.trim();
+      if (!newVal) { alert('名称不能为空'); return; }
+      dcCategoryLabels[catKey] = newVal;
+      dcRenderTabs();
+      // 不自动保存——用户点"保存到后端"时一起提交
+    }
+
+    function dcDeleteCat(catKey) {
+      if (!confirm('确定要删除分类「' + (dcCategoryLabels[catKey]||catKey) + '」及其下所有卡片吗？')) return;
+      delete dcAllData[catKey];
+      delete dcCategoryLabels[catKey];
+      if (dcCurrentCat === catKey) {
+        var remaining = Object.keys(dcAllData);
+        dcCurrentCat = remaining.length > 0 ? remaining[0] : '';
+      }
+      dcRenderTabs();
+      if (dcCurrentCat) dcLoadCards();
+      else { dcCurrentCards = []; dcRenderList(); }
+    }
+
+    function dcAddCat() {
+      var key = prompt('请输入新分类的英文标识（如 game、news），用于内部识别：', '');
+      if (key === null) return;
+      key = key.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      if (!key) { alert('标识不能为空，只允许英文、数字、横杠、下划线'); return; }
+      if (dcAllData.hasOwnProperty(key)) { alert('分类「' + key + '」已存在'); return; }
+      var label = prompt('请输入新分类的显示名称（如 🎮 游戏）：', '');
+      if (label === null) return;
+      label = label.trim();
+      if (!label) label = key;
+      dcAllData[key] = [];       // 空卡片数组
+      dcCategoryLabels[key] = label;
+      dcCurrentCat = key;
+      dcRenderTabs();
+      dcCurrentCards = [];
+      dcRenderList();
+    }
+
     function dcSelectCat(btn, cat) {
+      // 拖拽松手会触发 click，跳过避免重载覆盖拖拽结果
+      if (dcJustDragged) { dcJustDragged = false; return; }
       dcCurrentCat = cat;
       // 切换 active 样式
       var tabs = document.querySelectorAll('.dc-cat-tab');
@@ -2458,6 +2666,8 @@
 
     function dcLoadCards() {
       var cat = dcCurrentCat;
+      // 立即渲染标签栏（基于当前映射，数据加载后再刷新）
+      dcRenderTabs();
       var loadingEl = document.getElementById('dcLoading');
       var emptyEl = document.getElementById('dcEmpty');
       var listEl = document.getElementById('dcList');
@@ -2507,7 +2717,17 @@
             listEl.innerHTML = '<div style="color:#f0883e;padding:20px;text-align:center">⚠️ 分类 [' + cat + '] 无数据。可用分类: ' + (allKeys.length ? allKeys.join(', ') : '(空)') + '</div>';
           }
           dcEditIndex = -1;
+          // 清理 dcCategoryLabels：去掉数据中不存在的分类（避免删除后仍显示幽灵标签）
+          var dataKeys = Object.keys(dcAllData);
+          var labelKeys = Object.keys(dcCategoryLabels);
+          for (var li = 0; li < labelKeys.length; li++) {
+            if (dataKeys.indexOf(labelKeys[li]) === -1) {
+              delete dcCategoryLabels[labelKeys[li]];
+            }
+          }
+          dcRenderTabs();
           dcRenderList();
+          dcLoadLabels();
         })
         .catch(function(e) {
           console.error('[DEBUG] dcLoadCards() error:', e);
@@ -2516,6 +2736,29 @@
           dcCurrentCards = [];
           dcRenderList();
         });
+    }
+
+    // 从后端加载已保存的分类标签显示名（修复"改名后刷新还原"）
+    // 存储位置：config 表 key='defaultCardLabels'（Worker 的 /api/config 会 JSON.parse，与 PUT 的 stringify 对称）
+    function dcLoadLabels() {
+      fetch(dcGetApiBase() + '/api/config', { cache: 'no-store' })
+        .then(function(r) { return r.json(); })
+        .then(function(cfg) {
+          if (cfg && cfg.code === 0 && cfg.data && cfg.data.defaultCardLabels) {
+            var saved = cfg.data.defaultCardLabels;
+            for (var k in saved) {
+              if (Object.prototype.hasOwnProperty.call(saved, k)) dcCategoryLabels[k] = saved[k];
+            }
+            // 清理：只保留数据中仍存在的分类，避免已删分类的幽灵标签
+            var dataKeys = Object.keys(dcAllData);
+            var labelKeys = Object.keys(dcCategoryLabels);
+            for (var i = 0; i < labelKeys.length; i++) {
+              if (dataKeys.indexOf(labelKeys[i]) === -1) delete dcCategoryLabels[labelKeys[i]];
+            }
+            dcRenderTabs();
+          }
+        })
+        .catch(function(e) { console.warn('加载分类标签名失败', e); });
     }
 
     function dcRenderList() {
@@ -2605,7 +2848,7 @@
 
     // 拖拽排序
     function dcOnDragStart(e, i) { dcDragIndex = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', i); }
-    function dcOnDragEnd(e) { dcDragIndex = -1; var cards = document.querySelectorAll('.dc-card'); cards.forEach(function(c){ c.classList.remove('drag-over'); }); }
+    function dcOnDragEnd(e) { dcDragIndex = -1; dcJustDragged = true; var cards = document.querySelectorAll('.dc-card'); cards.forEach(function(c){ c.classList.remove('drag-over'); }); setTimeout(function(){ dcJustDragged = false; }, 300); }
     function dcOnDrop(e, targetIndex) {
       e.preventDefault(); e.stopPropagation();
       if (dcDragIndex < 0 || dcDragIndex === targetIndex) return;
@@ -2617,6 +2860,40 @@
       dcDragIndex = -1;
       dcRenderList();
     }
+
+    // 分类标签拖拽排序
+    function dcOnCatDragStart(e, key) {
+      dcCatDragKey = key;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', key);
+    }
+    function dcOnCatDragOver(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+    }
+    function dcOnCatDrop(e, targetKey) {
+      e.preventDefault(); e.stopPropagation();
+      if (!dcCatDragKey || dcCatDragKey === targetKey) { dcCatDragKey = null; return; }
+      // 只按 dcAllData 的顺序重排（与 dcRenderTabs 保持一致）
+      var order = Object.keys(dcAllData);
+      var from = order.indexOf(dcCatDragKey);
+      var to = order.indexOf(targetKey);
+      if (from < 0 || to < 0) { dcCatDragKey = null; return; }
+      order.splice(from, 1);
+      var insertAt = order.indexOf(targetKey);
+      order.splice(insertAt, 0, dcCatDragKey);
+      var newAll = {}, newLabels = {};
+      for (var k = 0; k < order.length; k++) {
+        var kk = order[k];
+        if (dcAllData.hasOwnProperty(kk)) newAll[kk] = dcAllData[kk];
+        if (dcCategoryLabels.hasOwnProperty(kk)) newLabels[kk] = dcCategoryLabels[kk];
+      }
+      dcAllData = newAll;
+      dcCategoryLabels = newLabels;
+      dcCatDragKey = null;
+      dcRenderTabs();
+    }
+    function dcOnCatDragEnd(e) { dcCatDragKey = null; dcJustDragged = true; setTimeout(function(){ dcJustDragged = false; }, 300); }
 
     function dcSaveAll() {
       var cat = dcCurrentCat;
@@ -2630,6 +2907,22 @@
         body: JSON.stringify(dcAllData)
       })
       .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.code !== 0) return data;
+        // 卡片数据保存成功后，再把分类标签显示名存到 config（key: defaultCardLabels）
+        // 标签名保存失败不阻断主流程，仅控制台告警
+        return fetch(dcGetApiBase() + '/api/config', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key: 'defaultCardLabels', value: dcCategoryLabels })
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(lr) {
+          if (!lr || lr.code !== 0) console.warn('保存分类标签名失败', lr);
+          return data;
+        })
+        .catch(function(e) { console.warn('保存分类标签名异常', e); return data; });
+      })
       .then(function(data) {
         btn.textContent = '保存到后端'; btn.disabled = false;
         if (data.code === 0) { alert('保存成功！未登录用户将看到更新后的默认卡片。'); }
