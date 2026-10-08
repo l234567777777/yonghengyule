@@ -27,7 +27,7 @@
           <span class="result-count">站内找到 {{ localResults.length }} 个结果</span>
           <button class="close-results" @click="closeLocalSearch">✕</button>
         </div>
-        <div v-if="localResults.length" class="resource-list">
+        <div v-if="localResults.length" class="resource-list" ref="searchListRef">
           <ResourceCard
             v-for="resource in localResults"
             :key="resource.id"
@@ -67,7 +67,7 @@
         </div>
       </div>
 
-      <div v-else-if="resources.length" class="resource-list">
+      <div v-else-if="resources.length" class="resource-list" ref="listRef">
         <ResourceCard
           v-for="resource in resources"
           :key="resource.id"
@@ -104,9 +104,10 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, onActivated } from 'vue'
+import { ref, computed, watch, onMounted, onActivated, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../utils/api'
+import { enterGrid } from '../utils/anim'
 import ResourceCard from '../components/ResourceCard.vue'
 
 const route = useRoute()
@@ -165,6 +166,23 @@ const currentPage = ref(1)
 const pageSize = 10
 const total = ref(0)
 const totalPages = computed(() => Math.ceil(total.value / pageSize))
+
+// ===== 列表入场动画 =====
+// 切分类 / 翻页 / 站内搜索出结果时，卡片逐个淡入上浮，而不是硬闪现
+const listRef = ref(null)
+const searchListRef = ref(null)
+
+function playListEnter() {
+  nextTick(() => {
+    enterGrid(listRef.value, { sel: '.resource-card' })
+    enterGrid(searchListRef.value, { sel: '.resource-card' })
+  })
+}
+
+// loading 从 true 落回 false 时，新的 .resource-list 才挂载出来
+watch(loading, (v) => { if (!v) playListEnter() })
+// 站内搜索结果直接写 localResults，不走 loading
+watch(localResults, () => playListEnter())
 
 async function loadResources() {
   loading.value = true
@@ -473,6 +491,12 @@ watch(currentPage, (p) => {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/* 入场动画进行时临时屏蔽卡片自身的 transition，
+   否则 GSAP 逐帧写入的 transform 会被再补间一次，开场发糊 */
+.resource-list.flip-animating .resource-card {
+  transition: none !important;
 }
 
 .empty-state {

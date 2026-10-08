@@ -52,7 +52,7 @@
     <!-- 站内匹配结果 -->
     <div v-if="filteredMovies.length" class="result-section">
       <h2 class="section-title">📀 站内资源</h2>
-      <div class="movie-grid">
+      <div class="movie-grid" ref="localGridRef">
         <div
           v-for="movie in filteredMovies"
           :key="'local-' + movie.id"
@@ -77,7 +77,7 @@
     <!-- 站外 TMDB 海报结果 -->
     <div v-if="tmdbMovies.length" class="result-section">
       <h2 class="section-title">🌐 站外影视（点击海报跳转观影）</h2>
-      <div class="movie-grid">
+      <div class="movie-grid" ref="tmdbGridRef">
         <div v-for="m in tmdbMovies" :key="'tmdb-' + m.tmdbId" class="movie-card tmdb-card" @click="openTmdbModal(m)">
           <div class="poster-wrap">
             <img :src="getPoster(m.poster)" :alt="m.title" class="poster" loading="lazy" />
@@ -108,7 +108,7 @@
     </div>
 
     <!-- 默认：全部站内电影 -->
-    <div v-if="!hasSearched && !loading" class="movie-grid">
+    <div v-if="!hasSearched && !loading" class="movie-grid" ref="mainGridRef">
       <div
         v-for="movie in displayMovies"
         :key="movie.id"
@@ -162,9 +162,10 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, onActivated } from 'vue'
+import { ref, computed, watch, onMounted, onActivated, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../utils/api'
+import { enterGrid } from '../utils/anim'
 import ModalCard from '../components/ModalCard.vue'
 
 const route = useRoute()
@@ -205,6 +206,27 @@ const displayMovies = computed(() => {
   const start = (currentPage.value - 1) * pageSize
   return allMovies.value.slice(start, start + pageSize)
 })
+
+// ===== 海报卡入场动画 =====
+// 加载完成 / 翻页 / 站内搜索出结果时，海报逐个淡入上浮，而不是硬闪现
+const localGridRef = ref(null)
+const tmdbGridRef = ref(null)
+const mainGridRef = ref(null)
+
+function playMovieEnter() {
+  nextTick(() => {
+    const opts = { sel: '.movie-card', stagger: 0.012 }
+    enterGrid(localGridRef.value, opts)
+    enterGrid(tmdbGridRef.value, opts)
+    enterGrid(mainGridRef.value, opts)
+  })
+}
+
+// loading 落回 false 时列表才挂载；翻页换的是 displayMovies，单独盯 currentPage
+watch(loading, (v) => { if (!v) playMovieEnter() })
+watch(currentPage, () => playMovieEnter())
+// 站内/站外搜索结果
+watch([filteredMovies, tmdbMovies], () => playMovieEnter())
 
 // 模态框
 const modalVisible = ref(false)
@@ -481,6 +503,12 @@ watch(currentPage, (p) => {
   gap: 14px;
   max-width: 1200px;
   margin: 0 auto;
+}
+
+/* 入场动画进行时临时屏蔽卡片自身的 transition，
+   否则 GSAP 逐帧写入的 transform 会被再补间一次，开场发糊 */
+.movie-grid.flip-animating .movie-card {
+  transition: none !important;
 }
 
 .movie-card {

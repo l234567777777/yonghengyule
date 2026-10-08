@@ -179,26 +179,37 @@ export function playGrid(snap, { duration = 0.5, ease = 'power2.inOut', stagger 
 /* ==================== 3. 首屏卡片入场 ==================== */
 
 /**
- * 卡片逐个淡入上浮（只在首次渲染时调用一次）
- * 替代原先挂在网格容器上的 CSS 动画：容器的 :key 已去掉，卡片是自己进场
+ * 卡片逐个淡入上浮（只在列表首次渲染 / 换页换数据时调用）
+ * 替代原先挂在网格容器上的 CSS 动画：容器不再靠 :key 重建，卡片是自己进场
+ * @param {HTMLElement} host 列表容器
+ * @param {object} opts      { stagger, sel } sel 是列表项选择器（如 '.resource-card'）
  */
-export function enterGrid(host, { stagger = 0.015 } = {}) {
+export function enterGrid(host, { stagger = 0.015, sel = CARD_SEL } = {}) {
   if (!host || prefersReduced()) return
-  const cards = Array.from(host.querySelectorAll(CARD_SEL))
+  const cards = Array.from(host.querySelectorAll(sel))
   if (!cards.length) return
 
+  // 复用与 FLIP 重排同一套「动画期间关闭自身 transition」的开关，
+  // 否则 translateY 会被卡片自己的 transition 再补间一次，开场就发糊。
+  // 用定时器而不是 onComplete 收尾：连续触发时 onComplete 会互相踩，
+  // 定时器每次都重置，保证 class 一定被摘掉（否则 hover 会永久失效）。
   host.classList.add('flip-animating')
+  clearTimeout(host._enterTimer)
+  host._enterTimer = setTimeout(
+    () => host.classList.remove('flip-animating'),
+    (0.42 + stagger * cards.length + 0.25) * 1000
+  )
+
   gsap.fromTo(
     cards,
-    { opacity: 0, y: 10 },
+    { opacity: 0, y: 12 },
     {
       opacity: 1,
       y: 0,
-      duration: 0.4,
+      duration: 0.42,
       ease: 'power2.out',
       stagger,
-      clearProps: 'transform',
-      onComplete: () => host.classList.remove('flip-animating')
+      clearProps: 'transform'
     }
   )
 }
