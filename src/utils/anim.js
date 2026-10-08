@@ -24,8 +24,11 @@ function prefersReduced() {
  * @param {HTMLElement} indicator 绝对定位的指示器元素（容器需 position: relative）
  * @param {HTMLElement} target    目标标签按钮
  * @param {object} opts           { animate } 首次落位传 false，避免从左上角飞过来
+ *
+ * 时长和缓动刻意调得比"流畅"更"有感"：power4.out 是前 30% 时间跑完 80% 路程再缓缓收尾，
+ * 胶囊会明显"窜"过去而不是飘过去；0.55s 也长到足以让人看清它在移动。
  */
-export function slideIndicator(indicator, target, { animate = true, duration = 0.42, ease = 'power3.out' } = {}) {
+export function slideIndicator(indicator, target, { animate = true, duration = 0.55, ease = 'power4.out' } = {}) {
   if (!indicator) return
 
   // 目标不存在或还没渲染出尺寸（display:none / 换行未完成）→ 先藏起来
@@ -97,7 +100,7 @@ export function captureGrid(host, sel = CARD_SEL) {
  * - 新增的卡片：缩放淡入
  * - 消失的卡片：克隆浮层原位淡出（Vue 已把原节点摘掉，直接动画原节点看不见）
  */
-export function playGrid(snap, { duration = 0.5, ease = 'power2.inOut', stagger = 0.012 } = {}) {
+export function playGrid(snap, { duration = 0.55, ease = 'power3.inOut', stagger = { amount: 0.3 } } = {}) {
   if (!snap) return
   const { state, prev, host } = snap
   const sel = snap.sel || CARD_SEL
@@ -109,7 +112,7 @@ export function playGrid(snap, { duration = 0.5, ease = 'power2.inOut', stagger 
   // 动画期间关掉卡片自身的 CSS transition（含 transform），
   // 否则浏览器会把 GSAP 每帧写入的 transform 再补间一次，产生拖尾/抖动
   host.classList.add('flip-animating')
-  gsap.delayedCall(duration + 0.6, () => host.classList.remove('flip-animating'))
+  gsap.delayedCall(duration + 0.8, () => host.classList.remove('flip-animating'))
 
   try {
     gridTl = Flip.from(state, {
@@ -129,13 +132,20 @@ export function playGrid(snap, { duration = 0.5, ease = 'power2.inOut', stagger 
   const now = Array.from(host.querySelectorAll(sel))
   const nowKeys = new Set(now.map(el => el.dataset.flipKey))
 
-  // 新增的卡片：缩放淡入
+  // 新增的卡片：从下方浮起 + 放大淡入
   const entering = now.filter(el => !prev.has(el.dataset.flipKey))
   if (entering.length) {
     gsap.fromTo(
       entering,
-      { opacity: 0, scale: 0.9 },
-      { opacity: 1, scale: 1, duration: 0.38, ease: 'power2.out', stagger: 0.012, delay: 0.08, clearProps: 'scale' }
+      { opacity: 0, y: 34, scale: 0.88 },
+      {
+        opacity: 1, y: 0, scale: 1,
+        duration: 0.5,
+        ease: 'power3.out',
+        stagger: { amount: 0.4 },
+        delay: 0.08,
+        clearProps: 'transform,opacity'
+      }
     )
   }
 
@@ -168,10 +178,11 @@ export function playGrid(snap, { duration = 0.5, ease = 'power2.inOut', stagger 
   document.body.appendChild(layer)
   gsap.to(Array.from(layer.children), {
     opacity: 0,
-    scale: 0.92,
-    duration: 0.3,
+    y: -22,
+    scale: 0.93,
+    duration: 0.35,
     ease: 'power2.in',
-    stagger: 0.01,
+    stagger: { amount: 0.18 },
     onComplete: () => layer.remove()
   })
 }
@@ -184,10 +195,16 @@ export function playGrid(snap, { duration = 0.5, ease = 'power2.inOut', stagger 
  * @param {HTMLElement} host 列表容器
  * @param {object} opts      { stagger, sel } sel 是列表项选择器（如 '.resource-card'）
  */
-export function enterGrid(host, { stagger = 0.015, sel = CARD_SEL } = {}) {
+export function enterGrid(host, { stagger = { amount: 0.6 }, sel = CARD_SEL } = {}) {
   if (!host || prefersReduced()) return
   const cards = Array.from(host.querySelectorAll(sel))
   if (!cards.length) return
+
+  // stagger 允许传数字（每项固定延迟）或对象（amount = 总体错峰总时长，更好控总时长）
+  const DURATION = 0.55
+  const each = typeof stagger === 'number'
+    ? stagger
+    : (stagger.amount || 0) / Math.max(1, cards.length - 1)
 
   // 复用与 FLIP 重排同一套「动画期间关闭自身 transition」的开关，
   // 否则 translateY 会被卡片自己的 transition 再补间一次，开场就发糊。
@@ -197,19 +214,20 @@ export function enterGrid(host, { stagger = 0.015, sel = CARD_SEL } = {}) {
   clearTimeout(host._enterTimer)
   host._enterTimer = setTimeout(
     () => host.classList.remove('flip-animating'),
-    (0.42 + stagger * cards.length + 0.25) * 1000
+    (DURATION + each * cards.length + 0.3) * 1000
   )
 
   gsap.fromTo(
     cards,
-    { opacity: 0, y: 12 },
+    { opacity: 0, y: 40, scale: 0.94 },
     {
       opacity: 1,
       y: 0,
-      duration: 0.42,
-      ease: 'power2.out',
+      scale: 1,
+      duration: DURATION,
+      ease: 'power3.out',
       stagger,
-      clearProps: 'transform'
+      clearProps: 'transform,opacity'
     }
   )
 }

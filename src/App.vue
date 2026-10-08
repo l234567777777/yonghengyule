@@ -842,18 +842,18 @@ if (typeof window !== 'undefined') {
    out-in 模式先淡出再淡入，避免两页重叠导致的高度跳变。
    节奏：离开干脆（快、带一点上浮），进入从容（慢、缓出曲线） */
 .page-enter-active {
-  transition: opacity 0.26s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.34s ease, transform 0.46s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
 
 .page-leave-active {
-  transition: opacity 0.15s ease;
+  transition: opacity 0.18s ease;
   will-change: opacity;
 }
 
 .page-enter-from {
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(26px);
 }
 
 .page-leave-to {

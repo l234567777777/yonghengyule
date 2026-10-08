@@ -215,7 +215,7 @@ const mainGridRef = ref(null)
 
 function playMovieEnter() {
   nextTick(() => {
-    const opts = { sel: '.movie-card', stagger: 0.012 }
+    const opts = { sel: '.movie-card' }
     enterGrid(localGridRef.value, opts)
     enterGrid(tmdbGridRef.value, opts)
     enterGrid(mainGridRef.value, opts)

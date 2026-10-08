@@ -1095,11 +1095,10 @@ onMounted(async () => {
   window.addEventListener('resize', onWindowResize)
   window.addEventListener('resize', onTabsResize)
   nextTick(fitCardNames)
-  // 标签指示器首次落位（无动画）+ 首屏卡片逐个入场
+  // 标签指示器首次落位（无动画）
   nextTick(() => {
     syncEngineIndicator(false)
     syncCatIndicator(false)
-    enterGrid(gridRef.value)
   })
   if (typeof ResizeObserver !== 'undefined') {
     tabsRO = new ResizeObserver(onTabsResize)
@@ -1167,6 +1166,18 @@ onUnmounted(() => {
 
 // 卡片数据/翻页/分类切换后重算字号
 watch([paginatedCards, currentPage], () => nextTick(fitCardNames))
+
+// 首屏卡片入场动画。
+// ⚠️ 不能放在 onMounted 的 nextTick 里：网格在数据到达前只挂着一个「添加卡片」按钮
+// （空数据时 showAddCardOnCurrentPage 也为 true），那时 enterGrid 会扑空，
+// 数据到达后卡片是直接闪现的——这正是之前首页看不出入场动画的原因。
+// 所以改成等 paginatedCards 第一次真正有内容时再播。
+let firstEnterPlayed = false
+watch(paginatedCards, (list) => {
+  if (firstEnterPlayed || !list.length) return
+  firstEnterPlayed = true
+  nextTick(() => enterGrid(gridRef.value))
+})
 
 // 翻页时把当前页码写入 URL（query）：从详情返回或刷新页面后都能回到当前页
 watch(currentPage, (p) => {
