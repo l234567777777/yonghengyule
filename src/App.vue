@@ -9,7 +9,9 @@
         </router-link>
 
         <!-- 导航标签 -->
-        <nav class="nav-tabs">
+        <nav class="nav-tabs" ref="navTabsRef">
+          <!-- 滑动指示器：跟随选中的标签平滑移动（GSAP Flip） -->
+          <span class="nav-indicator" ref="navIndicatorRef" aria-hidden="true"></span>
           <router-link
             v-for="tab in navTabs"
             :key="tab.path"
@@ -97,9 +99,11 @@
     <!-- 页面内容 -->
     <main class="main-content" :class="{ 'no-nav': !showNav }">
       <router-view v-slot="{ Component }">
-        <keep-alive :exclude="['Detail', 'Profile', 'Login', 'Convert']">
-          <component :is="Component" />
-        </keep-alive>
+        <transition name="page" mode="out-in">
+          <keep-alive :exclude="['Detail', 'Profile', 'Login', 'Convert']">
+            <component :is="Component" />
+          </keep-alive>
+        </transition>
       </router-view>
     </main>
 
@@ -110,7 +114,7 @@
           ⚠️ <strong>免责声明：</strong>本站为个人资源导航分享站点，所有资源均来自互联网公开收集，仅供学习交流与个人研究使用，请勿用于商业用途。资源版权归原作者及发布平台所有，如涉及版权问题请及时联系删除。本站不对任何因使用本站资源造成的任何后果承担责任。联系邮箱：<a href="mailto:a520@loc.cc" class="footer-link">a520@loc.cc</a>
         </div>
         <div class="footer-copy">
-          <span>🔗 <a href="https://a777.cc.cd" target="_blank" class="footer-link">友情链接</a></span>
+          <span>🔗 友情链接</span>
           <span class="footer-sep">|</span>
           <span>Copyright © {{ new Date().getFullYear() }} a520.cc.cd | Powered by 资源分享导航</span>
         </div>
@@ -126,8 +130,9 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { slideIndicator } from './utils/anim'
 
 const route = useRoute()
 const router = useRouter()
@@ -337,6 +342,25 @@ function isActiveTab(path) {
   return route.path.startsWith(path)
 }
 
+// ==================== 导航标签滑动指示器（GSAP Flip） ====================
+const navTabsRef = ref(null)
+const navIndicatorRef = ref(null)
+
+// 把指示器同步到当前激活标签的位置；animate=false 用于首次落位/窗口尺寸变化
+function syncNavIndicator(animate = true) {
+  const wrap = navTabsRef.value
+  if (!wrap) return
+  slideIndicator(navIndicatorRef.value, wrap.querySelector('.nav-tab.active'), { animate })
+}
+
+// 容器尺寸变化（旋转屏幕、字体加载完成等）时重新贴合，不做动画
+let navRO = null
+let navRaf = 0
+function onNavResize() {
+  cancelAnimationFrame(navRaf)
+  navRaf = requestAnimationFrame(() => syncNavIndicator(false))
+}
+
 // 主题切换
 const isDark = ref(true)
 
@@ -374,17 +398,33 @@ onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('storage', onStorageChange)
   window.addEventListener('auth-expired', onAuthExpired)
+
+  // 导航滑动指示器：首次无动画落位，之后跟随容器尺寸变化
+  nextTick(() => syncNavIndicator(false))
+  if (typeof ResizeObserver !== 'undefined') {
+    navRO = new ResizeObserver(onNavResize)
+    nextTick(() => navTabsRef.value && navRO.observe(navTabsRef.value))
+  }
+  window.addEventListener('resize', onNavResize)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('storage', onStorageChange)
   window.removeEventListener('auth-expired', onAuthExpired)
+  window.removeEventListener('resize', onNavResize)
+  cancelAnimationFrame(navRaf)
+  if (navRO) { navRO.disconnect(); navRO = null }
 })
 
 // 切换页面时刷新活跃时间 + 同步导航栏登录态
 watch(() => route.fullPath, () => {
   touchActive()
+})
+
+// 路由变化 → 指示器滑动到新的激活标签
+watch(() => route.path, () => {
+  nextTick(() => syncNavIndicator(true))
 })
 
 // 暴露给非组件作用域（登录、注册、个人中心登出）调用
@@ -538,6 +578,26 @@ if (typeof window !== 'undefined') {
   gap: 4px;
   flex: 1;
   justify-content: center;
+  position: relative;
+}
+
+/* 滑动指示器：胶囊背景由它统一绘制，切换时用 GSAP Flip 平移到目标标签 */
+.nav-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 50px;
+  background: rgba(59, 130, 246, 0.18);
+  will-change: transform, width, height;
+}
+
+.light-theme .nav-indicator {
+  background: rgba(37, 99, 235, 0.1);
 }
 
 .nav-tab {
@@ -547,9 +607,11 @@ if (typeof window !== 'undefined') {
   font-size: 28px;
   font-weight: 600;
   text-decoration: none;
-  transition: all 0.2s;
+  transition: color 0.2s, background-color 0.2s;
   white-space: nowrap;
   line-height: 1;
+  position: relative;
+  z-index: 1;
 }
 
 .light-theme .nav-tab {
@@ -568,13 +630,13 @@ if (typeof window !== 'undefined') {
 
 .nav-tab.active {
   color: #ffffff;
-  background: rgba(59, 130, 246, 0.18);
+  background: transparent; /* 背景交给滑动指示器绘制，切换时不再瞬间跳变 */
   font-weight: 600;
 }
 
 .light-theme .nav-tab.active {
   color: #2563eb;
-  background: rgba(37, 99, 235, 0.1);
+  background: transparent;
 }
 
 /* 右侧操作区 */
@@ -773,6 +835,37 @@ if (typeof window !== 'undefined') {
 .wdrop-enter-from, .wdrop-leave-to {
   opacity: 0;
   transform: translateY(-6px);
+}
+
+/* 页面切换过渡：只动画 opacity / transform（GPU 合成层），
+   不触碰 width/height/margin 等会触发布局重排的属性，避免切换卡顿。
+   out-in 模式先淡出再淡入，避免两页重叠导致的高度跳变。
+   节奏：离开干脆（快、带一点上浮），进入从容（慢、缓出曲线） */
+.page-enter-active {
+  transition: opacity 0.26s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.page-leave-active {
+  transition: opacity 0.15s ease;
+  will-change: opacity;
+}
+
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.page-leave-to {
+  opacity: 0;
+}
+
+/* 尊重系统的"减少动态效果"偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-active,
+  .page-leave-active {
+    transition: none;
+  }
 }
 
 /* 浅色主题 */

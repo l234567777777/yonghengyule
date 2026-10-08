@@ -3,7 +3,8 @@
     <!-- 搜索区域 -->
     <div class="search-section">
       <!-- 搜索引擎切换 -->
-      <div class="search-engine-tabs">
+      <div class="search-engine-tabs" ref="engineTabsRef">
+        <span class="engine-indicator" ref="engineIndicatorRef" aria-hidden="true"></span>
         <button
           v-for="engine in searchEngines"
           :key="engine.id"
@@ -52,12 +53,14 @@
 
     <!-- 分类标签 -->
     <div class="category-section">
-      <div class="category-tabs">
+      <div class="category-tabs" ref="catTabsRef">
+        <span class="cat-indicator" ref="catIndicatorRef" aria-hidden="true"></span>
         <button
           v-for="(cat, idx) in categories"
           :key="cat.id"
           class="cat-tab"
           :class="{ active: currentCategory === cat.id, 'cat-dragging': catDragIndex === idx }"
+          :data-flip-key="cat.id"
           draggable="true"
           :title="isLoggedIn() ? '点击切换，拖动可调整顺序' : '点击切换（登录后才能调整顺序）'"
           @click="switchCategory(cat.id)"
@@ -69,18 +72,19 @@
         >
           {{ cat.name }}
         </button>
-        <button class="cat-tab add-cat-btn" @click="tryAddCategory">+</button>
+        <button class="cat-tab add-cat-btn" data-flip-key="__addcat__" @click="tryAddCategory">+</button>
       </div>
     </div>
 
     <!-- 快捷卡片网格 -->
     <div class="shortcut-section">
-      <div class="shortcut-grid">
+      <div class="shortcut-grid" ref="gridRef">
         <div
           v-for="card in paginatedCards"
           :key="card.id"
           class="shortcut-card"
           :class="{ 'dragging': draggedCard?.id === card.id }"
+          :data-flip-key="card.id"
           draggable="true"
           @click="openCard(card)"
           @contextmenu.prevent="onCardRightClick($event, card)"
@@ -97,7 +101,7 @@
         </div>
 
         <!-- 添加卡片按钮：作为最后一张卡片，落在当前页时显示 -->
-        <div v-if="showAddCardOnCurrentPage" class="shortcut-card add-card" @click="tryAddCard">
+        <div v-if="showAddCardOnCurrentPage" class="shortcut-card add-card" data-flip-key="__add__" @click="tryAddCard">
           <div class="card-icon add-icon">+</div>
           <div class="card-name">添加卡片</div>
         </div>
@@ -108,13 +112,13 @@
         <button
           class="page-btn"
           :disabled="currentPage <= 1"
-          @click="currentPage > 1 && currentPage--"
+          @click="goPage(currentPage - 1)"
         >‹</button>
         <span class="page-info">{{ currentPage }} / {{ totalPages }}</span>
         <button
           class="page-btn"
           :disabled="currentPage >= totalPages"
-          @click="currentPage < totalPages && currentPage++"
+          @click="goPage(currentPage + 1)"
         >›</button>
       </div>
     </div>
@@ -163,6 +167,7 @@
 import { ref, computed, onMounted, onActivated, onUnmounted, watch, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { api } from '../utils/api'
+import { captureGrid, playGrid, slideIndicator, enterGrid } from '../utils/anim'
 import ResourceCard from '../components/ResourceCard.vue'
 
 const router = useRouter()
@@ -214,6 +219,37 @@ const itemsPerPage = 24 // 6列 x 4排（恢复原始每页数量）
 
 // 拖拽
 const draggedCard = ref(null)
+
+// ==================== 标签滑动指示器 + 卡片网格重排（GSAP Flip） ====================
+const engineTabsRef = ref(null)
+const engineIndicatorRef = ref(null)
+const catTabsRef = ref(null)
+const catIndicatorRef = ref(null)
+const gridRef = ref(null)
+
+// animate=false 用于首次落位/窗口尺寸变化，避免指示器从左上角飞过来
+function syncEngineIndicator(animate = true) {
+  const wrap = engineTabsRef.value
+  if (!wrap) return
+  slideIndicator(engineIndicatorRef.value, wrap.querySelector('.engine-tab.active'), { animate })
+}
+
+function syncCatIndicator(animate = true) {
+  const wrap = catTabsRef.value
+  if (!wrap) return
+  slideIndicator(catIndicatorRef.value, wrap.querySelector('.cat-tab.active'), { animate })
+}
+
+// 响应式：容器尺寸变化（换行、字体加载、窗口缩放）时重新贴合
+let tabsRO = null
+let tabsRaf = 0
+function onTabsResize() {
+  cancelAnimationFrame(tabsRaf)
+  tabsRaf = requestAnimationFrame(() => {
+    syncEngineIndicator(false)
+    syncCatIndicator(false)
+  })
+}
 
 // 右键菜单
 const cardContextMenu = ref({ show: false, x: 0, y: 0, card: null })
@@ -532,12 +568,18 @@ function onCatDragOver(e) {
 function onCatDrop(e, idx) {
   const from = catDragIndex.value
   if (from < 0 || from === idx) return
+  // 拖拽排序：先记位置再改数组，播一段 Flip 让标签滑到新位置（而不是瞬移）
+  const snap = captureGrid(catTabsRef.value, '.cat-tab')
   const list = categories.value.slice()
   const [moved] = list.splice(from, 1)
   list.splice(idx, 0, moved)
   categories.value = list
   catDragIndex.value = -1
   saveCategories()
+  nextTick(() => {
+    playGrid(snap)
+    syncCatIndicator(true)
+  })
 }
 
 function onCatDragEnd() {
@@ -689,9 +731,28 @@ function loadDefaultData() {
 }
 
 // 切换分类
+// 用 Flip：切换前记录每张卡片位置，切换后共有的卡片平滑滑到新位置，
+// 新增卡片缩放淡入，消失卡片由克隆浮层原位淡出
 function switchCategory(catId) {
+  if (catId === currentCategory.value) {
+    currentPage.value = 1
+    return
+  }
+  const snap = captureGrid(gridRef.value)
   currentCategory.value = catId
   currentPage.value = 1
+  nextTick(() => {
+    syncCatIndicator(true)
+    playGrid(snap)
+  })
+}
+
+// 翻页（同样走 Flip，进出场更连贯）
+function goPage(n) {
+  if (n < 1 || n > totalPages.value || n === currentPage.value) return
+  const snap = captureGrid(gridRef.value)
+  currentPage.value = n
+  nextTick(() => playGrid(snap))
 }
 
 // 卡片右键菜单
@@ -734,6 +795,8 @@ async function saveCard() {
     alert('请填写名称和链接')
     return
   }
+  // 存之前补全协议，避免裸域名以后被当相对路径
+  cardForm.value.url = normalizeUrl(cardForm.value.url)
 
   if (editingCard.value) {
     const idx = cards.value.findIndex(c => c.id === editingCard.value.id)
@@ -918,8 +981,11 @@ function onDrop(e, targetCard) {
   const toIdx = cards.value.findIndex(c => c.id === targetCard.id)
 
   if (fromIdx > -1 && toIdx > -1) {
+    // 拖拽排序：先记位置再改数组，其余卡片用 Flip 平滑让位
+    const snap = captureGrid(gridRef.value)
     const [moved] = cards.value.splice(fromIdx, 1)
     cards.value.splice(toIdx, 0, moved)
+    nextTick(() => playGrid(snap))
     saveCards()
   }
 }
@@ -969,9 +1035,20 @@ function goToDetail(resource) {
   router.push(`/detail/${resource.id}`)
 }
 
+// 补全 URL 协议。卡片链接常被存成裸域名（如 www.ziyoufly.com），
+// 直接 window.open 会被浏览器当相对路径拼到本站域名后，
+// 变成 https://a520.cc.cd/www.ziyoufly.com 这样的错误跳转。
+function normalizeUrl(u) {
+  const s = String(u || '').trim()
+  if (!s) return ''
+  if (/^(https?:)?\/\//i.test(s)) return s
+  return 'https://' + s
+}
+
 function openCard(card) {
-  if (card.url) {
-    window.open(card.url, '_blank')
+  const url = normalizeUrl(card.url)
+  if (url) {
+    window.open(url, '_blank')
   }
 }
 
@@ -1016,7 +1093,21 @@ onMounted(async () => {
   restorePageFromUrl()
   document.addEventListener('click', onClickOutside)
   window.addEventListener('resize', onWindowResize)
+  window.addEventListener('resize', onTabsResize)
   nextTick(fitCardNames)
+  // 标签指示器首次落位（无动画）+ 首屏卡片逐个入场
+  nextTick(() => {
+    syncEngineIndicator(false)
+    syncCatIndicator(false)
+    enterGrid(gridRef.value)
+  })
+  if (typeof ResizeObserver !== 'undefined') {
+    tabsRO = new ResizeObserver(onTabsResize)
+    nextTick(() => {
+      if (engineTabsRef.value) tabsRO.observe(engineTabsRef.value)
+      if (catTabsRef.value) tabsRO.observe(catTabsRef.value)
+    })
+  }
 })
 
 // keep-alive 缓存的组件返回时只触发 onActivated（不重跑 onMounted）
@@ -1042,6 +1133,11 @@ onActivated(async () => {
     }
   }
   restorePageFromUrl()
+  // keep-alive 返回时标签可能已换行/尺寸变化，重新贴合指示器
+  nextTick(() => {
+    syncEngineIndicator(false)
+    syncCatIndicator(false)
+  })
 })
 
 // 页面从后台恢复（切 app 再回来）时也同步一次卡片
@@ -1063,6 +1159,9 @@ document.addEventListener('visibilitychange', function onVisChange() {
 onUnmounted(() => {
   document.removeEventListener('click', onClickOutside)
   window.removeEventListener('resize', onWindowResize)
+  window.removeEventListener('resize', onTabsResize)
+  cancelAnimationFrame(tabsRaf)
+  if (tabsRO) { tabsRO.disconnect(); tabsRO = null }
   clearTimeout(fitTimer)
 })
 
@@ -1081,6 +1180,12 @@ watch(currentPage, (p) => {
 watch(currentCategory, () => {
   currentPage.value = 1
 })
+
+// 搜索引擎切换 → 指示器滑动到新标签
+watch(currentEngine, () => nextTick(() => syncEngineIndicator(true)))
+
+// 分类增删 / 拖拽排序 → 指示器重新贴合（带滑动）
+watch(() => categories.value.map(c => c.id).join('|'), () => nextTick(() => syncCatIndicator(true)))
 </script>
 
 <style scoped>
@@ -1104,6 +1209,24 @@ watch(currentCategory, () => {
   justify-content: center;
   gap: 8px;
   margin-bottom: 16px;
+  position: relative;
+}
+
+/* 滑动指示器：胶囊背景由它统一绘制，切换时用 GSAP Flip 平移过去 */
+.engine-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  box-sizing: border-box;
+  border-radius: 50px;
+  background: rgba(59, 130, 246, 0.18);
+  backdrop-filter: blur(12px);
+  will-change: transform, width, height;
 }
 
 .engine-tab {
@@ -1114,16 +1237,18 @@ watch(currentCategory, () => {
   font-size: 14px;
   cursor: pointer;
   border-radius: 50px;
-  transition: all 0.2s;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
   backdrop-filter: blur(12px);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  position: relative;
+  z-index: 1;
 }
 
 .engine-tab:hover { color: #e6edf3; }
 
 .engine-tab.active {
   color: #fff;
-  background: rgba(59, 130, 246, 0.18);
+  background: transparent; /* 背景交给滑动指示器，切换时不再瞬间跳变 */
   border-color: rgba(59, 130, 246, 0.4);
   font-weight: 600;
 }
@@ -1226,6 +1351,25 @@ watch(currentCategory, () => {
   flex-wrap: wrap;
   gap: 12px;
   justify-content: center;
+  position: relative;
+}
+
+/* 分类标签滑动指示器（GSAP Flip 平移） */
+.cat-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  box-sizing: border-box;
+  border-radius: 50px;
+  background: rgba(59, 130, 246, 0.25);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  will-change: transform, width, height;
 }
 
 .cat-tab {
@@ -1237,10 +1381,12 @@ watch(currentCategory, () => {
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.25s;
+  transition: color 0.25s, background-color 0.25s, border-color 0.25s, opacity 0.25s;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  position: relative;
+  z-index: 1;
 }
 
 .cat-tab:hover {
@@ -1263,7 +1409,7 @@ watch(currentCategory, () => {
 }
 
 .cat-tab.active {
-  background: rgba(59, 130, 246, 0.25);
+  background: transparent; /* 背景交给滑动指示器，切换时不再瞬间跳变 */
   border-color: rgba(59, 130, 246, 0.6);
   color: #fff;
   font-weight: 600;
@@ -1298,6 +1444,13 @@ watch(currentCategory, () => {
   min-height: 402px; /* 4*90 + 3*14 */
 }
 
+/* 首屏卡片入场动画由 GSAP enterGrid() 负责（卡片逐个淡入上浮）。
+   下面这条用于重排动画期间临时屏蔽卡片自身的 transition：
+   否则浏览器会把 GSAP 逐帧写入的 transform 再补间一次，出现拖尾/抖动 */
+.shortcut-grid.flip-animating .shortcut-card {
+  transition: none !important;
+}
+
 /* 固定卡片宽度 220px，按视口宽度减少列数（保证不溢出、始终 220px） */
 /* 各断点同步预留「满页行数」高度，翻页位置恒定：行数 = ceil(24/列数) */
 @media (max-width: 1389px) { .shortcut-grid { grid-template-columns: repeat(5, 220px); min-height: 506px; } } /* 5排: 5*90+4*14 */
@@ -1315,7 +1468,7 @@ watch(currentCategory, () => {
   background: rgba(20, 25, 35, 0.05);
   border-radius: 12px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
   border: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);

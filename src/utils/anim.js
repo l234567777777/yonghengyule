@@ -1,0 +1,204 @@
+/**
+ * 统一动画工具（基于 GSAP + Flip 插件）
+ *
+ * FLIP 思路：先记录元素的旧几何状态（First），改动 DOM 后不再让浏览器直接跳变，
+ * 而是用 transform 把元素「倒回」旧位置再补间到新位置（Invert / Play），
+ * 因此所有位移都发生在 GPU 合成层，不触发布局重排，观感顺滑不卡顿。
+ */
+import gsap from 'gsap'
+import { Flip } from 'gsap/Flip'
+
+gsap.registerPlugin(Flip)
+
+// 系统开启「减少动态效果」时一律不播动画，直接跳到终态
+function prefersReduced() {
+  return typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/* ==================== 1. 标签栏滑动胶囊指示器 ==================== */
+
+/**
+ * 把滑动指示器平滑移动到目标标签上
+ * @param {HTMLElement} indicator 绝对定位的指示器元素（容器需 position: relative）
+ * @param {HTMLElement} target    目标标签按钮
+ * @param {object} opts           { animate } 首次落位传 false，避免从左上角飞过来
+ */
+export function slideIndicator(indicator, target, { animate = true, duration = 0.42, ease = 'power3.out' } = {}) {
+  if (!indicator) return
+
+  // 目标不存在或还没渲染出尺寸（display:none / 换行未完成）→ 先藏起来
+  if (!target || !target.offsetWidth) {
+    gsap.set(indicator, { opacity: 0 })
+    return
+  }
+
+  // 连续快速切换时先停掉上一段，避免两段动画互相打架
+  if (indicator._flipTl) { indicator._flipTl.kill(); indicator._flipTl = null }
+
+  const state = Flip.getState(indicator)
+
+  gsap.set(indicator, {
+    width: target.offsetWidth,
+    height: target.offsetHeight,
+    x: target.offsetLeft,
+    y: target.offsetTop,
+    opacity: 1
+  })
+
+  if (!animate || prefersReduced()) return
+
+  indicator._flipTl = Flip.from(state, {
+    duration,
+    ease,
+    onComplete: () => { indicator._flipTl = null }
+  })
+}
+
+/* ==================== 2. 卡片网格重排 ==================== */
+
+const CARD_SEL = '.shortcut-card'
+
+// 当前正在播放的重排时间轴 / 参与位移的卡片（同一时刻只允许一段）
+let gridTl = null
+let gridTargets = []
+
+// 清掉 Flip 写进元素的内联 transform，否则会盖住 :hover 的 CSS transform
+function clearGridTransforms() {
+  const live = gridTargets.filter(el => el.isConnected)
+  if (live.length) gsap.set(live, { clearProps: 'transform' })
+  gridTargets = []
+}
+
+/**
+ * 记录网格快照（必须在改动数据之前调用）
+ * @param {HTMLElement} host 容器
+ * @param {string} sel       参与重排的元素选择器（元素需带 data-flip-key）
+ * 除了 Flip 的几何状态，还给每个元素克隆一份，供离场元素做淡出浮层
+ */
+export function captureGrid(host, sel = CARD_SEL) {
+  if (!host) return null
+  const items = Array.from(host.querySelectorAll(sel))
+  const prev = new Map()
+
+  items.forEach(el => {
+    const key = el.dataset.flipKey
+    if (!key) return
+    prev.set(key, { rect: el.getBoundingClientRect(), node: el.cloneNode(true) })
+  })
+
+  return { state: Flip.getState(items), prev, host, sel }
+}
+
+/**
+ * 播放网格重排动画（数据改动并渲染完成后调用）
+ * - 保留的卡片：GSAP Flip 位移到新位置（GPU transform，不触发重排）
+ * - 新增的卡片：缩放淡入
+ * - 消失的卡片：克隆浮层原位淡出（Vue 已把原节点摘掉，直接动画原节点看不见）
+ */
+export function playGrid(snap, { duration = 0.5, ease = 'power2.inOut', stagger = 0.012 } = {}) {
+  if (!snap) return
+  const { state, prev, host } = snap
+  const sel = snap.sel || CARD_SEL
+
+  // 上一次重排还没播完就再次切换 → 先收尾，避免残留内联 transform
+  if (gridTl) { gridTl.kill(); gridTl = null; clearGridTransforms() }
+  if (prefersReduced()) return
+
+  // 动画期间关掉卡片自身的 CSS transition（含 transform），
+  // 否则浏览器会把 GSAP 每帧写入的 transform 再补间一次，产生拖尾/抖动
+  host.classList.add('flip-animating')
+  gsap.delayedCall(duration + 0.6, () => host.classList.remove('flip-animating'))
+
+  try {
+    gridTl = Flip.from(state, {
+      duration,
+      ease,
+      stagger,
+      onComplete: () => { clearGridTransforms(); gridTl = null }
+    })
+    gridTargets = state.targets.slice()
+  } catch (e) {
+    // 极端情况下 Flip 测量失败也不阻断渲染（Vue 已经把新内容画出来了）
+    console.warn('网格 Flip 动画跳过：', e)
+    gridTl = null
+    gridTargets = []
+  }
+
+  const now = Array.from(host.querySelectorAll(sel))
+  const nowKeys = new Set(now.map(el => el.dataset.flipKey))
+
+  // 新增的卡片：缩放淡入
+  const entering = now.filter(el => !prev.has(el.dataset.flipKey))
+  if (entering.length) {
+    gsap.fromTo(
+      entering,
+      { opacity: 0, scale: 0.9 },
+      { opacity: 1, scale: 1, duration: 0.38, ease: 'power2.out', stagger: 0.012, delay: 0.08, clearProps: 'scale' }
+    )
+  }
+
+  // 消失的卡片：克隆浮层原位淡出
+  const layer = document.createElement('div')
+  let used = false
+
+  prev.forEach((g, key) => {
+    if (nowKeys.has(key)) return
+    used = true
+    const wrap = document.createElement('div')
+    const r = g.rect
+    Object.assign(wrap.style, {
+      position: 'fixed',
+      left: r.left + 'px',
+      top: r.top + 'px',
+      width: r.width + 'px',
+      height: r.height + 'px',
+      pointerEvents: 'none',
+      zIndex: '5',
+      willChange: 'opacity, transform'
+    })
+    Object.assign(g.node.style, { width: '100%', height: '100%', margin: '0', boxSizing: 'border-box' })
+    wrap.appendChild(g.node)
+    layer.appendChild(wrap)
+  })
+
+  if (!used) return
+
+  document.body.appendChild(layer)
+  gsap.to(Array.from(layer.children), {
+    opacity: 0,
+    scale: 0.92,
+    duration: 0.3,
+    ease: 'power2.in',
+    stagger: 0.01,
+    onComplete: () => layer.remove()
+  })
+}
+
+/* ==================== 3. 首屏卡片入场 ==================== */
+
+/**
+ * 卡片逐个淡入上浮（只在首次渲染时调用一次）
+ * 替代原先挂在网格容器上的 CSS 动画：容器的 :key 已去掉，卡片是自己进场
+ */
+export function enterGrid(host, { stagger = 0.015 } = {}) {
+  if (!host || prefersReduced()) return
+  const cards = Array.from(host.querySelectorAll(CARD_SEL))
+  if (!cards.length) return
+
+  host.classList.add('flip-animating')
+  gsap.fromTo(
+    cards,
+    { opacity: 0, y: 10 },
+    {
+      opacity: 1,
+      y: 0,
+      duration: 0.4,
+      ease: 'power2.out',
+      stagger,
+      clearProps: 'transform',
+      onComplete: () => host.classList.remove('flip-animating')
+    }
+  )
+}
