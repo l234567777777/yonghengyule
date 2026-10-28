@@ -203,7 +203,8 @@ const searchEngines = [
   { id: 'local', name: '站内', placeholder: '站内搜索...' }
 ]
 
-const currentEngine = ref('google')
+// 默认搜索引擎：百度（searchEngines 第一项，指示器初始落位在最左）
+const currentEngine = ref('baidu')
 const searchQuery = ref('')
 const showLocalResults = ref(false)
 const localResults = ref([])
