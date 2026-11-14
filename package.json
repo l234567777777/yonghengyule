@@ -1,7 +1,7 @@
 {
   "name": "resource-nav-web",
   "version": "1.0.0",
-  "description": "资源分享网页版",
+  "description": "永恒资源导航网页版",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

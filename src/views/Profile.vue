@@ -46,8 +46,8 @@
 
     <!-- 版本信息 -->
     <div class="app-info">
-      <p>资源分享 v1.0.0</p>
-      <p class="copyright">© 2026 资源分享</p>
+      <p>永恒资源导航 v1.0.0</p>
+      <p class="copyright">© 2026 永恒资源导航</p>
     </div>
   </div>
 </template>

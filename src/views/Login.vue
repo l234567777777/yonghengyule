@@ -3,7 +3,7 @@
     <div class="login-card">
       <div class="login-header">
         <div class="logo">📦</div>
-        <h1>资源分享</h1>
+        <h1>永恒资源导航</h1>
         <p>登录后同步收藏数据</p>
       </div>
 

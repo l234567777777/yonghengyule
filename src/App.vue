@@ -116,7 +116,7 @@
         <div class="footer-copy">
           <span>🔗 友情链接</span>
           <span class="footer-sep">|</span>
-          <span>Copyright © {{ new Date().getFullYear() }} a520.cc.cd | Powered by 资源分享导航</span>
+          <span>Copyright © {{ new Date().getFullYear() }} a520.cc.cd | Powered by 永恒资源导航</span>
         </div>
       </div>
     </footer>
