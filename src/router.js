@@ -32,8 +32,11 @@ const router = createRouter({
   }
 })
 
+// 站点名（浏览器标签标题后缀），改站名只动这一处
+const SITE_NAME = '永恒资源导航'
+
 router.beforeEach((to, from, next) => {
-  document.title = to.meta.title ? `${to.meta.title} - 资源分享` : '资源分享'
+  document.title = to.meta.title ? `${to.meta.title} - ${SITE_NAME}` : SITE_NAME
   const token = localStorage.getItem('token')
   if (to.meta.needAuth && !token) {
     next('/login?redirect=' + to.path)
