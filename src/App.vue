@@ -607,7 +607,6 @@ if (typeof window !== 'undefined') {
   font-size: 28px;
   font-weight: 600;
   text-decoration: none;
-  transition: color 0.2s, background-color 0.2s;
   white-space: nowrap;
   line-height: 1;
   position: relative;
@@ -616,16 +615,6 @@ if (typeof window !== 'undefined') {
 
 .light-theme .nav-tab {
   color: #6b7280;
-}
-
-.nav-tab:hover {
-  color: #e6edf3;
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.light-theme .nav-tab:hover {
-  color: #1f2937;
-  background: rgba(0, 0, 0, 0.04);
 }
 
 .nav-tab.active {
@@ -660,24 +649,11 @@ if (typeof window !== 'undefined') {
   font-weight: 500;
   cursor: pointer;
   text-decoration: none;
-  transition: all 0.2s;
   white-space: nowrap;
 }
 
 .light-theme .action-btn {
   color: #6b7280;
-}
-
-.action-btn:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: #c9d1d9;
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
-.light-theme .action-btn:hover {
-  background: rgba(0, 0, 0, 0.04);
-  color: #1f2937;
-  border-color: rgba(0, 0, 0, 0.08);
 }
 
 /* ==================== 天气板块 ==================== */
@@ -825,16 +801,6 @@ if (typeof window !== 'undefined') {
   text-align: center;
   font-size: 13px;
   color: #8b949e;
-}
-
-/* 下拉动画 */
-.wdrop-enter-active, .wdrop-leave-active {
-  transition: opacity 0.18s ease, transform 0.18s ease;
-}
-
-.wdrop-enter-from, .wdrop-leave-to {
-  opacity: 0;
-  transform: translateY(-6px);
 }
 
 /* 页面切换过渡：只动画 opacity / transform（GPU 合成层），

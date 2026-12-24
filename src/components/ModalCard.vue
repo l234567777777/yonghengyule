@@ -138,13 +138,6 @@ function close() {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
-}
-
-.modal-close:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .modal-content {
@@ -253,15 +246,8 @@ function close() {
   text-decoration: none;
   font-size: 15px;
   font-weight: 600;
-  transition: all 0.2s;
   align-self: flex-start;
   box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
-}
-
-.action-btn.primary:hover {
-  background: linear-gradient(135deg, #60a5fa, #3b82f6);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.45);
 }
 
 .external-btns-grid {
@@ -281,13 +267,6 @@ function close() {
   color: #c9d1d9;
   text-decoration: none;
   font-size: 13px;
-  transition: all 0.2s;
-}
-
-.ext-link-btn:hover {
-  border-color: #3b82f6;
-  background: #2d333b;
-  transform: translateY(-1px);
 }
 
 .ext-icon {

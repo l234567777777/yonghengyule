@@ -98,15 +98,11 @@ function toggleFav() {
   -webkit-backdrop-filter: blur(16px);
   border-radius: 16px;
   cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, background 0.2s;
   border: 1px solid rgba(48, 54, 61, 0.5);
   gap: 14px;
 }
 
 .resource-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-  border-color: rgba(59, 130, 246, 0.5);
   background: rgba(22, 27, 34, 0.92);
 }
 
@@ -172,12 +168,9 @@ function toggleFav() {
   font-size: 22px;
   cursor: pointer;
   padding: 6px;
-  color: #484f58;
-  transition: color 0.2s, transform 0.2s;
   flex-shrink: 0;
 }
 
-.fav-btn:hover { color: #f59e0b; transform: scale(1.2); }
 .fav-btn.active { color: #f59e0b; }
 
 /* 模态框 */
@@ -220,13 +213,7 @@ function toggleFav() {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
   z-index: 2;
-}
-
-.modal-close:hover {
-  background: rgba(255,255,255,0.1);
-  color: #fff;
 }
 
 .modal-icon-large {
@@ -298,14 +285,7 @@ function toggleFav() {
   font-size: 15px;
   font-weight: 600;
   margin-top: 4px;
-  transition: all 0.2s;
   box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
-}
-
-.detail-btn:hover {
-  background: linear-gradient(135deg, #60a5fa, #3b82f6);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.45);
 }
 
 /* 动画 */

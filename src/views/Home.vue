@@ -124,42 +124,50 @@
     </div>
 
     <!-- 卡片右键菜单 -->
-    <div v-if="cardContextMenu.show" class="context-menu" :style="{ left: cardContextMenu.x + 'px', top: cardContextMenu.y + 'px' }">
-      <div class="menu-item" @click="editCard(cardContextMenu.card)">✏️ 编辑</div>
-      <div class="menu-item" @click="deleteCard(cardContextMenu.card)">🗑️ 删除</div>
-    </div>
+    <transition name="menu-pop">
+      <div v-if="cardContextMenu.show" class="context-menu" :style="{ left: cardContextMenu.x + 'px', top: cardContextMenu.y + 'px' }">
+        <div class="menu-item" @click="editCard(cardContextMenu.card)">✏️ 编辑</div>
+        <div class="menu-item" @click="deleteCard(cardContextMenu.card)">🗑️ 删除</div>
+      </div>
+    </transition>
 
     <!-- 分类右键菜单 -->
-    <div v-if="catContextMenu.show" class="context-menu" :style="{ left: catContextMenu.x + 'px', top: catContextMenu.y + 'px' }">
-      <div class="menu-item" @click="editCategory(catContextMenu.cat)">✏️ 重命名</div>
-      <div class="menu-item" @click="deleteCategory(catContextMenu.cat)">🗑️ 删除</div>
-    </div>
+    <transition name="menu-pop">
+      <div v-if="catContextMenu.show" class="context-menu" :style="{ left: catContextMenu.x + 'px', top: catContextMenu.y + 'px' }">
+        <div class="menu-item" @click="editCategory(catContextMenu.cat)">✏️ 重命名</div>
+        <div class="menu-item" @click="deleteCategory(catContextMenu.cat)">🗑️ 删除</div>
+      </div>
+    </transition>
 
     <!-- 添加/编辑卡片弹窗 -->
-    <div v-if="showAddCard || editingCard" class="modal-overlay" @click.self="closeCardModal">
-      <div class="modal">
-        <h3>{{ editingCard ? '编辑卡片' : '添加卡片' }}</h3>
-        <input v-model="cardForm.name" placeholder="名称" class="modal-input" />
-        <input v-model="cardForm.icon" placeholder="图标 (emoji 或 URL)" class="modal-input" />
-        <input v-model="cardForm.url" placeholder="链接 URL" class="modal-input" />
-        <div class="modal-actions">
-          <button class="btn-secondary" @click="closeCardModal">取消</button>
-          <button class="btn-primary" @click="saveCard">保存</button>
+    <transition name="modal-pop">
+      <div v-if="showAddCard || editingCard" class="modal-overlay" @click.self="closeCardModal">
+        <div class="modal">
+          <h3>{{ editingCard ? '编辑卡片' : '添加卡片' }}</h3>
+          <input v-model="cardForm.name" placeholder="名称" class="modal-input" />
+          <input v-model="cardForm.icon" placeholder="图标 (emoji 或 URL)" class="modal-input" />
+          <input v-model="cardForm.url" placeholder="链接 URL" class="modal-input" />
+          <div class="modal-actions">
+            <button class="btn-secondary" @click="closeCardModal">取消</button>
+            <button class="btn-primary" @click="saveCard">保存</button>
+          </div>
         </div>
       </div>
-    </div>
+    </transition>
 
     <!-- 添加/编辑分类弹窗 -->
-    <div v-if="showAddCategory || editingCategory" class="modal-overlay" @click.self="closeCatModal">
-      <div class="modal">
-        <h3>{{ editingCategory ? '重命名分类' : '添加分类' }}</h3>
-        <input v-model="catForm.name" placeholder="分类名称" class="modal-input" />
-        <div class="modal-actions">
-          <button class="btn-secondary" @click="closeCatModal">取消</button>
-          <button class="btn-primary" @click="saveCategory">保存</button>
+    <transition name="modal-pop">
+      <div v-if="showAddCategory || editingCategory" class="modal-overlay" @click.self="closeCatModal">
+        <div class="modal">
+          <h3>{{ editingCategory ? '重命名分类' : '添加分类' }}</h3>
+          <input v-model="catForm.name" placeholder="分类名称" class="modal-input" />
+          <div class="modal-actions">
+            <button class="btn-secondary" @click="closeCatModal">取消</button>
+            <button class="btn-primary" @click="saveCategory">保存</button>
+          </div>
         </div>
       </div>
-    </div>
+    </transition>
   </div>
 </template>
 
@@ -1249,14 +1257,11 @@ watch(() => categories.value.map(c => c.id).join('|'), () => nextTick(() => sync
   font-size: 14px;
   cursor: pointer;
   border-radius: 50px;
-  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
   backdrop-filter: blur(12px);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   position: relative;
   z-index: 1;
 }
-
-.engine-tab:hover { color: #e6edf3; }
 
 .engine-tab.active {
   color: #fff;
@@ -1302,13 +1307,10 @@ watch(() => categories.value.map(c => c.id).join('|'), () => nextTick(() => sync
   color: #8b949e;
   font-size: 16px;
   cursor: pointer;
-  transition: color 0.2s;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-
-.search-btn:hover { color: #fff; }
 
 /* 站内搜索结果 */
 .local-search-results {
@@ -1341,10 +1343,6 @@ watch(() => categories.value.map(c => c.id).join('|'), () => nextTick(() => sync
   font-size: 18px;
   cursor: pointer;
   padding: 4px 8px;
-}
-
-.close-results:hover {
-  color: #c9d1d9;
 }
 
 .resource-grid {
@@ -1393,7 +1391,6 @@ watch(() => categories.value.map(c => c.id).join('|'), () => nextTick(() => sync
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: color 0.25s, background-color 0.25s, border-color 0.25s, opacity 0.25s;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
@@ -1401,18 +1398,9 @@ watch(() => categories.value.map(c => c.id).join('|'), () => nextTick(() => sync
   z-index: 1;
 }
 
-.cat-tab:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(59, 130, 246, 0.4);
-}
-
-/* 拖拽排序：拖动中半透明，光标提示可拖动 */
-.cat-tab {
-  cursor: grab;
-}
-
+/* 拖拽排序：拖动中半透明 */
 .cat-tab:active {
-  cursor: grabbing;
+  cursor: pointer;
 }
 
 .cat-tab.cat-dragging {
@@ -1480,7 +1468,6 @@ watch(() => categories.value.map(c => c.id).join('|'), () => nextTick(() => sync
   background: rgba(20, 25, 35, 0.05);
   border-radius: 12px;
   cursor: pointer;
-  transition: transform 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
   border: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -1490,10 +1477,7 @@ watch(() => categories.value.map(c => c.id).join('|'), () => nextTick(() => sync
 }
 
 .shortcut-card:hover {
-  transform: translateY(-4px);
   background: rgba(30, 35, 50, 0.4);
-  border-color: rgba(59, 130, 246, 0.4);
-  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.2);
 }
 
 .shortcut-card.dragging {
@@ -1507,7 +1491,7 @@ watch(() => categories.value.map(c => c.id).join('|'), () => nextTick(() => sync
 }
 
 .add-card:hover {
-  background: rgba(59, 130, 246, 0.2);
+  background: var(--ux-grad-soft);
 }
 
 .card-icon {
@@ -1576,15 +1560,9 @@ watch(() => categories.value.map(c => c.id).join('|'), () => nextTick(() => sync
   font-size: 18px;
   font-family: monospace;
   cursor: pointer;
-  transition: all 0.2s;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.page-btn:hover:not(:disabled) {
-  background: rgba(59, 130, 246, 0.2);
-  border-color: rgba(59, 130, 246, 0.4);
 }
 
 .page-btn:disabled {
@@ -1618,11 +1596,12 @@ watch(() => categories.value.map(c => c.id).join('|'), () => nextTick(() => sync
   color: #c9d1d9;
   font-size: 14px;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background-color var(--ux-dur) var(--ux-ease), color var(--ux-dur) var(--ux-ease);
 }
 
 .menu-item:hover {
-  background: rgba(59, 130, 246, 0.2);
+  color: #ffffff;
+  background: var(--ux-grad-soft);
 }
 
 /* 弹窗 */
@@ -1689,7 +1668,6 @@ watch(() => categories.value.map(c => c.id).join('|'), () => nextTick(() => sync
   font-size: 15px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s;
   border: none;
 }
 
@@ -1698,17 +1676,9 @@ watch(() => categories.value.map(c => c.id).join('|'), () => nextTick(() => sync
   color: #8b949e;
 }
 
-.btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
-
 .btn-primary {
   background: linear-gradient(135deg, #3b82f6, #2563eb);
   color: white;
-}
-
-.btn-primary:hover {
-  opacity: 0.9;
 }
 
 /* 空状态 */

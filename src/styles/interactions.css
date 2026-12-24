@@ -1,0 +1,387 @@
+/* ==========================================================================
+   全局交互标准（统一悬停反馈 / 手型指针 / 菜单与弹窗过渡）
+   原则：只动画 transform / opacity / box-shadow / border-color / background-color，
+        150ms 快速响应，不触碰布局属性，不写 transition: all。
+   ========================================================================== */
+
+:root {
+  --ux-primary: #3b82f6;
+  --ux-primary-deep: #2563eb;
+  --ux-grad: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  --ux-grad-soft: linear-gradient(135deg, rgba(59, 130, 246, 0.28) 0%, rgba(37, 99, 235, 0.22) 100%);
+  --ux-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+  --ux-shadow-strong: 0 10px 30px rgba(37, 99, 235, 0.5);
+  --ux-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ux-dur: 150ms;
+}
+
+/* ---------- 1. 所有可点击元素：手型指针，即时反馈 ---------- */
+button,
+a,
+[role="button"],
+label[for],
+summary,
+.nav-tab,
+.engine-tab,
+.cat-tab,
+.action-btn,
+.auth-toast-btn,
+.page-btn,
+.btn-primary,
+.btn-secondary,
+.modal-actions button,
+.submit-btn,
+.switch-link,
+.type-btn,
+.format-btn,
+.convert-action-btn,
+.download-btn,
+.upload-zone,
+.back-btn,
+.fav-inline,
+.source-link,
+.download-item,
+.act-btn,
+.browse-btn,
+.login-btn,
+.logout-btn,
+.menu-item,
+.hot-tag,
+.external-link,
+.ext-link-btn,
+.fav-btn,
+.detail-btn,
+.modal-close,
+.close-results,
+.search-btn,
+.ext-btn,
+.shortcut-card,
+.add-card,
+.resource-card,
+.movie-card,
+.fav-item,
+.tmdb-card {
+  cursor: pointer;
+}
+
+button:disabled,
+.page-btn:disabled,
+.convert-action-btn:disabled,
+.submit-btn:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* ---------- 2. 按钮类：105% 缩放 + 阴影加深 + 主色调渐变 + 150ms ---------- */
+.ux-btn,
+.nav-tab,
+.engine-tab,
+.cat-tab,
+.add-cat-btn,
+.action-btn,
+.auth-toast-btn,
+.page-btn,
+.btn-primary,
+.btn-secondary,
+.modal-actions button,
+.submit-btn,
+.type-btn,
+.format-btn,
+.convert-action-btn,
+.download-btn,
+.back-btn,
+.fav-inline,
+.act-btn,
+.browse-btn,
+.login-btn,
+.logout-btn,
+.menu-item,
+.hot-tag,
+.external-link,
+.ext-link-btn,
+.detail-btn {
+  transition:
+    transform var(--ux-dur) var(--ux-ease),
+    box-shadow var(--ux-dur) var(--ux-ease),
+    background-color var(--ux-dur) var(--ux-ease),
+    border-color var(--ux-dur) var(--ux-ease),
+    color var(--ux-dur) var(--ux-ease),
+    opacity var(--ux-dur) var(--ux-ease);
+}
+
+.ux-btn:hover:not(:disabled),
+.nav-tab:hover,
+.engine-tab:hover,
+.cat-tab:hover:not(.cat-dragging),
+.add-cat-btn:hover,
+.action-btn:hover,
+.auth-toast-btn:hover,
+.page-btn:hover:not(:disabled),
+.btn-primary:hover,
+.btn-secondary:hover,
+.modal-actions button:hover,
+.submit-btn:hover:not(:disabled),
+.type-btn:hover,
+.format-btn:hover,
+.convert-action-btn:hover:not(:disabled),
+.download-btn:hover,
+.back-btn:hover,
+.fav-inline:hover,
+.act-btn:hover,
+.browse-btn:hover,
+.login-btn:hover,
+.menu-item:hover,
+.hot-tag:hover,
+.external-link:hover,
+.ext-link-btn:hover,
+.detail-btn:hover {
+  transform: scale(1.05);
+  background: var(--ux-grad-soft);
+  border-color: rgba(59, 130, 246, 0.55);
+  box-shadow: var(--ux-shadow);
+  color: #ffffff;
+}
+
+/* 实心主按钮：主色调渐变 + 更深阴影 */
+.ux-btn-primary:hover:not(:disabled),
+.btn-primary:hover,
+.modal-actions .btn-primary:hover,
+.submit-btn:hover:not(:disabled),
+.convert-action-btn:hover:not(:disabled),
+.login-btn:hover,
+.act-btn.primary:hover,
+.detail-btn:hover {
+  background: var(--ux-grad);
+  box-shadow: var(--ux-shadow-strong);
+}
+
+/* 下载按钮保留绿色语义，同样遵守 105% 缩放 + 阴影加深 + 渐变 */
+.download-btn:hover {
+  background: linear-gradient(135deg, #2ea043, #238636);
+  box-shadow: 0 10px 28px rgba(35, 134, 54, 0.45);
+}
+
+/* 危险按钮保持语义色，同样遵守缩放/阴影/150ms */
+.act-btn.danger:hover {
+  background: linear-gradient(135deg, rgba(248, 81, 73, 0.3), rgba(220, 38, 38, 0.24));
+  border-color: rgba(248, 81, 73, 0.6);
+  box-shadow: 0 8px 24px rgba(248, 81, 73, 0.3);
+  color: #ffd0cd;
+}
+
+/* 浅色主题下的按钮 hover 适配 */
+.light-theme .nav-tab:hover,
+.light-theme .action-btn:hover {
+  color: #2563eb;
+  background: var(--ux-grad-soft);
+  border-color: rgba(59, 130, 246, 0.45);
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.16);
+}
+
+/* ---------- 3. 图标类：颜色高亮 + 轻微上浮 + 微动效 ---------- */
+.ux-icon,
+.weather-icon,
+.card-icon,
+.menu-icon,
+.link-icon,
+.download-icon,
+.fav-btn,
+.modal-close,
+.close-results,
+.search-btn,
+.menu-arrow,
+.ext-btn {
+  transition:
+    color var(--ux-dur) var(--ux-ease),
+    transform var(--ux-dur) var(--ux-ease),
+    filter var(--ux-dur) var(--ux-ease),
+    opacity var(--ux-dur) var(--ux-ease);
+}
+
+.ux-icon:hover,
+.weather-widget:hover .weather-icon,
+.card-icon:hover,
+.menu-icon:hover,
+.link-icon:hover,
+.download-icon:hover,
+.modal-close:hover,
+.close-results:hover,
+.search-btn:hover {
+  color: #60a5fa;
+  transform: translateY(-2px) scale(1.05);
+  filter: drop-shadow(0 2px 6px rgba(59, 130, 246, 0.45));
+}
+
+.fav-btn:hover {
+  color: #f59e0b;
+  transform: translateY(-2px) scale(1.2);
+  filter: drop-shadow(0 2px 6px rgba(245, 158, 11, 0.45));
+}
+
+.ext-btn:hover {
+  color: #60a5fa;
+  transform: translateY(-2px) scale(1.25);
+  filter: drop-shadow(0 2px 8px rgba(59, 130, 246, 0.6));
+}
+
+.menu-item:hover .menu-arrow {
+  color: #60a5fa;
+  transform: translateX(3px);
+}
+
+/* ---------- 4. 卡片类：边框高亮 + 阴影增强 + 更多操作入口 ---------- */
+.ux-card,
+.shortcut-card,
+.resource-card,
+.fav-item,
+.download-item,
+.upload-zone {
+  transition:
+    transform 0.2s var(--ux-ease),
+    box-shadow 0.2s var(--ux-ease),
+    border-color 0.2s var(--ux-ease),
+    background-color 0.2s var(--ux-ease);
+}
+
+.ux-card:hover,
+.shortcut-card:hover,
+.resource-card:hover,
+.fav-item:hover {
+  border-color: rgba(59, 130, 246, 0.65);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(59, 130, 246, 0.18);
+  transform: translateY(-4px);
+}
+
+.upload-zone:hover,
+.download-item:hover {
+  border-color: rgba(59, 130, 246, 0.65);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* hover 时浮现「更多操作」提示（纯伪元素，不占布局，对应右键菜单） */
+.shortcut-card {
+  position: relative;
+}
+
+.shortcut-card::after {
+  content: '⋯';
+  position: absolute;
+  top: 4px;
+  right: 10px;
+  font-size: 18px;
+  line-height: 1;
+  color: #60a5fa;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ux-dur) var(--ux-ease);
+}
+
+.shortcut-card:hover::after {
+  opacity: 0.9;
+}
+
+/* 收藏卡：hover 时操作按钮淡入 */
+@media (hover: hover) and (min-width: 641px) {
+  .fav-actions {
+    opacity: 0;
+    transform: translateX(6px);
+    transition: opacity var(--ux-dur) var(--ux-ease), transform var(--ux-dur) var(--ux-ease);
+  }
+
+  .fav-item:hover .fav-actions,
+  .fav-item:focus-within .fav-actions {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 资源卡：hover 时星标收藏入口浮现 */
+@media (hover: hover) {
+  .resource-card .fav-btn {
+    opacity: 0;
+  }
+
+  .resource-card:hover .fav-btn,
+  .resource-card .fav-btn.active,
+  .resource-card .fav-btn:focus-visible {
+    opacity: 1;
+  }
+}
+
+/* ---------- 5. 二级菜单 / 弹窗：平滑淡入 + 缩放 ---------- */
+.menu-pop-enter-active,
+.menu-pop-leave-active,
+.wdrop-enter-active,
+.wdrop-leave-active {
+  transition: opacity 0.18s var(--ux-ease), transform 0.18s var(--ux-ease);
+  transform-origin: top right;
+}
+
+.menu-pop-enter-from,
+.menu-pop-leave-to,
+.wdrop-enter-from,
+.wdrop-leave-to {
+  opacity: 0;
+  transform: scale(0.94) translateY(-6px);
+}
+
+.modal-pop-enter-active,
+.modal-pop-leave-active {
+  transition: opacity 0.2s var(--ux-ease);
+}
+
+.modal-pop-enter-from,
+.modal-pop-leave-to {
+  opacity: 0;
+}
+
+.modal-pop-enter-active .modal,
+.modal-pop-leave-active .modal {
+  transition: transform 0.22s var(--ux-ease), opacity 0.22s var(--ux-ease);
+}
+
+.modal-pop-enter-from .modal,
+.modal-pop-leave-to .modal {
+  opacity: 0;
+  transform: scale(0.92) translateY(12px);
+}
+
+/* ---------- 6. 精确降级：不误伤 skeleton 的 pulse 加载动画 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ux-btn,
+  .nav-tab,
+  .engine-tab,
+  .cat-tab,
+  .action-btn,
+  .page-btn,
+  .ux-icon,
+  .ux-card,
+  .shortcut-card,
+  .resource-card,
+  .fav-item,
+  .fav-actions,
+  .modal-close,
+  .search-btn,
+  .menu-pop-enter-active,
+  .menu-pop-leave-active,
+  .wdrop-enter-active,
+  .wdrop-leave-active,
+  .modal-pop-enter-active,
+  .modal-pop-leave-active,
+  .modal-pop-enter-active .modal,
+  .modal-pop-leave-active .modal {
+    transition: none;
+  }
+
+  .ux-btn:hover:not(:disabled),
+  .nav-tab:hover,
+  .engine-tab:hover,
+  .cat-tab:hover,
+  .ux-icon:hover,
+  .ux-card:hover,
+  .shortcut-card:hover,
+  .resource-card:hover,
+  .fav-item:hover {
+    transform: none;
+  }
+}

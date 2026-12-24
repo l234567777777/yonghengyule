@@ -135,11 +135,6 @@ function quickSearch(tag) {
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: opacity 0.2s;
-}
-
-.search-btn:hover {
-  opacity: 0.9;
 }
 
 /* 热门搜索 */
@@ -168,13 +163,6 @@ function quickSearch(tag) {
   color: #c9d1d9;
   font-size: 14px;
   cursor: pointer;
-  transition: all 0.2s;
-}
-
-.hot-tag:hover {
-  border-color: #3b82f6;
-  color: #3b82f6;
-  background: rgba(59, 130, 246, 0.1);
 }
 
 /* 搜索结果 */

@@ -429,11 +429,8 @@ watch(currentPage, (p) => {
   color: white;
   font-size: 16px;
   cursor: pointer;
-  transition: opacity 0.2s;
   flex-shrink: 0;
 }
-
-.search-btn:hover { opacity: 0.9; }
 
 /* 搜索状态 */
 .search-status {
@@ -472,14 +469,6 @@ watch(currentPage, (p) => {
   color: #c9d1d9;
   text-decoration: none;
   font-size: 14px;
-  transition: all 0.2s;
-}
-
-.external-link:hover {
-  border-color: #3b82f6;
-  background: #2d333b;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
 }
 
 .link-icon { font-size: 18px; }
@@ -574,11 +563,8 @@ watch(currentPage, (p) => {
 .ext-btn {
   font-size: 22px;
   text-decoration: none;
-  transition: transform 0.15s;
   filter: drop-shadow(0 1px 3px rgba(0,0,0,0.8));
 }
-
-.ext-btn:hover { transform: scale(1.3); }
 
 .movie-info { padding: 10px 12px; }
 
@@ -661,12 +647,6 @@ watch(currentPage, (p) => {
   color: #c9d1d9;
   font-size: 14px;
   cursor: pointer;
-  transition: all 0.2s;
-}
-
-.page-btn:hover:not(:disabled) {
-  border-color: #3b82f6;
-  background: #2d333b;
 }
 
 .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }

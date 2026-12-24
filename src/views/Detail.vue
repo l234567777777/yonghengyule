@@ -252,12 +252,6 @@ onMounted(loadResource)
   cursor: pointer;
   padding: 8px 16px;
   border-radius: 8px;
-  transition: color 0.2s, background 0.2s;
-}
-
-.back-btn:hover {
-  color: #c9d1d9;
-  background: rgba(255, 255, 255, 0.05);
 }
 
 /* 信息卡 —— 毛玻璃 */
@@ -381,14 +375,16 @@ onMounted(loadResource)
   background: rgba(28, 33, 40, 0.9);
   color: #8b949e;
   cursor: pointer;
-  transition: all 0.2s;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 .fav-inline:hover {
-  border-color: #f59e0b;
-  color: #f59e0b;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(217, 119, 6, 0.22));
+  border-color: rgba(245, 158, 11, 0.6);
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.3);
+  color: #fbbf24;
+  transform: scale(1.05);
 }
 
 .fav-inline.active {
@@ -431,7 +427,6 @@ onMounted(loadResource)
   border-radius: 14px;
   text-decoration: none;
   color: #e6edf3;
-  transition: background 0.2s, transform 0.15s;
   border: 1px solid rgba(48, 54, 61, 0.4);
 }
 
@@ -485,12 +480,6 @@ onMounted(loadResource)
   color: white;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: opacity 0.2s, transform 0.15s;
-}
-
-.download-btn:hover {
-  opacity: 0.9;
-  transform: scale(1.05);
 }
 
 /* 加载 */

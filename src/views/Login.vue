@@ -305,15 +305,10 @@ async function handleRegister() {
   font-weight: 500;
   cursor: pointer;
   margin-top: 10px;
-  transition: opacity 0.2s;
 }
 
 .submit-btn:disabled {
   opacity: 0.6;
-}
-
-.submit-btn:hover:not(:disabled) {
-  opacity: 0.9;
 }
 
 .switch-text {

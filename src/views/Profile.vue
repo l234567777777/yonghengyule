@@ -187,14 +187,8 @@ function logout() {
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: opacity 0.2s, transform 0.2s;
   white-space: nowrap;
   flex-shrink: 0;
-}
-
-.login-btn:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
 }
 
 /* 菜单 */
@@ -212,17 +206,9 @@ function logout() {
   text-decoration: none;
   color: #e6edf3;
   cursor: pointer;
-  transition: all 0.2s ease;
   border: 1px solid rgba(255, 255, 255, 0.07);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-}
-
-.menu-item:hover {
-  background: rgba(30, 36, 48, 0.7);
-  border-color: rgba(59, 130, 246, 0.45);
-  box-shadow: 0 6px 18px rgba(59, 130, 246, 0.18);
-  transform: translateY(-2px);
 }
 
 .menu-icon {
@@ -258,12 +244,6 @@ function logout() {
 .menu-arrow {
   color: #484f58;
   font-size: 20px;
-  transition: color 0.2s, transform 0.2s;
-}
-
-.menu-item:hover .menu-arrow {
-  color: #8b949e;
-  transform: translateX(2px);
 }
 
 /* 退出按钮 */
@@ -278,13 +258,15 @@ function logout() {
   font-size: 15px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s;
   margin-bottom: 24px;
 }
 
 .logout-btn:hover {
-  background: rgba(239, 68, 68, 0.16);
-  border-color: rgba(239, 68, 68, 0.32);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.28), rgba(220, 38, 38, 0.22));
+  border-color: rgba(239, 68, 68, 0.55);
+  box-shadow: 0 8px 24px rgba(239, 68, 68, 0.28);
+  color: #fca5a5;
+  transform: scale(1.05);
 }
 
 /* 版本信息 */

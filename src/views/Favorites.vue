@@ -243,13 +243,9 @@ onActivated(loadFavorites)
   border: 1px solid rgba(48, 54, 61, 0.6);
   border-radius: 16px;
   cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, background 0.2s;
 }
 
 .fav-item:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
-  border-color: rgba(59, 130, 246, 0.5);
   background: rgba(22, 27, 34, 0.94);
 }
 
@@ -355,7 +351,6 @@ onActivated(loadFavorites)
   font-size: 13px;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.2s;
 }
 
 .act-btn.primary {
@@ -363,18 +358,10 @@ onActivated(loadFavorites)
   color: #fff;
 }
 
-.act-btn.primary:hover {
-  opacity: 0.9;
-}
-
 .act-btn.danger {
   background: rgba(248, 81, 73, 0.12);
   border-color: rgba(248, 81, 73, 0.35);
   color: #f85149;
-}
-
-.act-btn.danger:hover {
-  background: rgba(248, 81, 73, 0.2);
 }
 
 /* 空状态 */
@@ -405,11 +392,6 @@ onActivated(loadFavorites)
   font-size: 16px;
   font-weight: 500;
   cursor: pointer;
-  transition: opacity 0.2s;
-}
-
-.browse-btn:hover {
-  opacity: 0.9;
 }
 
 /* 响应式 */

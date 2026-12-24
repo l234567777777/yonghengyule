@@ -342,11 +342,6 @@ watch(currentPage, (p) => {
   color: white;
   font-size: 15px;
   cursor: pointer;
-  transition: opacity 0.2s;
-}
-
-.search-btn:hover {
-  opacity: 0.9;
 }
 
 /* 站内搜索结果 */
@@ -378,10 +373,6 @@ watch(currentPage, (p) => {
   font-size: 18px;
   cursor: pointer;
   padding: 4px 8px;
-}
-
-.close-results:hover {
-  color: #c9d1d9;
 }
 
 /* 外部搜索链接 */
@@ -417,12 +408,6 @@ watch(currentPage, (p) => {
   border-radius: 8px;
   color: #c9d1d9;
   text-decoration: none;
-  transition: all 0.2s;
-}
-
-.external-link:hover {
-  border-color: #3b82f6;
-  background: #2d333b;
 }
 
 .link-icon {
@@ -529,12 +514,6 @@ watch(currentPage, (p) => {
   color: #c9d1d9;
   font-size: 14px;
   cursor: pointer;
-  transition: all 0.2s;
-}
-
-.page-btn:hover:not(:disabled) {
-  border-color: #3b82f6;
-  background: #21262d;
 }
 
 .page-btn:disabled {

@@ -295,12 +295,6 @@ async function startConvert() {
   color: #8b949e;
   font-size: 14px;
   cursor: pointer;
-  transition: all 0.2s;
-}
-
-.type-btn:hover {
-  border-color: #3b82f6;
-  color: #e6edf3;
 }
 
 .type-btn.active {
@@ -329,11 +323,9 @@ async function startConvert() {
   padding: 40px;
   text-align: center;
   cursor: pointer;
-  transition: all 0.2s;
   margin-bottom: 20px;
 }
 
-.upload-zone:hover,
 .upload-zone.drag-over {
   border-color: #3b82f6;
   background: rgba(59, 130, 246, 0.05);
@@ -426,12 +418,6 @@ async function startConvert() {
   color: #8b949e;
   font-size: 13px;
   cursor: pointer;
-  transition: all 0.2s;
-}
-
-.format-btn:hover {
-  border-color: #3b82f6;
-  color: #e6edf3;
 }
 
 .format-btn.active {
@@ -451,11 +437,6 @@ async function startConvert() {
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
-  transition: opacity 0.2s;
-}
-
-.convert-action-btn:hover:not(:disabled) {
-  opacity: 0.9;
 }
 
 .convert-action-btn:disabled {
@@ -506,11 +487,6 @@ async function startConvert() {
   border-radius: 8px;
   text-decoration: none;
   font-size: 14px;
-  transition: opacity 0.2s;
-}
-
-.download-btn:hover {
-  opacity: 0.9;
 }
 
 .result-error {
