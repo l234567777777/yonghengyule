@@ -1,8 +1,8 @@
 ﻿<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="zh-CN" data-page-node-id="SfDHEEeot886gAGHCyFDXs">
+<head data-page-node-id="dQ7fqt0nSXk5rAkZgsaQaE">
+  <meta charset="UTF-8" data-page-node-id="J73PvNJbhYECFBZDdCRUg1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="dSsH9jMdGSq293tn7fFxqM">
   <title>资源导航管理后台</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -677,403 +677,403 @@
     }
 </style>
 </head>
-<body>
+<body data-page-node-id="vNWBPMgcI2U8dyECeLtf8b">
   <!-- 登录页 -->
-  <div class="login-page" id="loginPage">
-    <div class="login-box">
-      <h1 class="login-title">资源导航管理后台</h1>
-      <p class="login-subtitle">请输入密码继续</p>
-      <input type="password" class="login-input" id="passwordInput" placeholder="密码" onkeypress="if(event.key==='Enter')login()">
-      <button class="login-btn" onclick="login()">进入管理后台</button>
-      <p class="login-error" id="loginError">密码错误</p>
+  <div class="login-page" id="loginPage" data-page-node-id="Kla6vG0ZtQUzgOAeAC4TKg">
+    <div class="login-box" data-page-node-id="ZNstbmv2nASbfNn2ddPFrE">
+      <h1 class="login-title" data-page-node-id="0cRltBuGg9kjIxiusQipxC">资源导航管理后台</h1>
+      <p class="login-subtitle" data-page-node-id="2Y8X6wBGJoPRjWA0goNGRl">请输入密码继续</p>
+      <input type="password" class="login-input" id="passwordInput" placeholder="密码" onkeypress="if(event.key==='Enter')login()" data-page-node-id="A5qvKGHVRUkJMF7vM2gljz">
+      <button class="login-btn" onclick="login()" data-page-node-id="rEG9tsU73dG3FBIhR5xp2D">进入管理后台</button>
+      <p class="login-error" id="loginError" data-page-node-id="0osszSUFvxFa8BIEXWvLVH">密码错误</p>
     </div>
   </div>
 
   <!-- 管理页 -->
-  <div class="admin-page" id="adminPage">
-    <div class="header">
-      <h1 class="header-title">永恒资源导航管理后台</h1>
-      <div class="header-actions">
-        <button class="btn btn-success" onclick="exportData()">导出 JSON</button>
-        <button class="btn btn-warning" onclick="importData()">导入 JSON</button>
-        <button id="btnLoadResources" class="btn btn-secondary" style="margin-right:8px;background:#238636" onclick="loadAllResourcesFromApi()">加载云端数据</button>
-        <button class="btn btn-secondary" onclick="openPasswordModal()">修改密码</button>
-        <button class="btn btn-secondary" onclick="openApiConfigModal()">API 配置</button>
-        <button class="btn btn-secondary" onclick="logout()">退出</button>
+  <div class="admin-page" id="adminPage" data-page-node-id="IxobVxNQXPuthwAEtpDUal">
+    <div class="header" data-page-node-id="TnZruycxaPokEvLcfefHN0">
+      <h1 class="header-title" data-page-node-id="8488HZJhl6s8VU05yFXGBu">永恒资源导航管理后台</h1>
+      <div class="header-actions" data-page-node-id="2vaHhztdgrAETRAH4rdSmW">
+        <button class="btn btn-success" onclick="exportData()" data-page-node-id="2nDLWXyhnUE753ICMoT5Ug">导出 JSON</button>
+        <button class="btn btn-warning" onclick="importData()" data-page-node-id="3ycwP0IshemtGYvmHE8mG7">导入 JSON</button>
+        <button id="btnLoadResources" class="btn btn-secondary" style="margin-right:8px;background:#238636" onclick="loadAllResourcesFromApi()" data-page-node-id="yWINAxYFWIxZJY8srnMmv1">加载云端数据</button>
+        <button class="btn btn-secondary" onclick="openPasswordModal()" data-page-node-id="Vv5V2dk3SUi9H29jGUt7uZ">修改密码</button>
+        <button class="btn btn-secondary" onclick="openApiConfigModal()" data-page-node-id="F10iQRP5mc1SuYWDQbG19t">API 配置</button>
+        <button class="btn btn-secondary" onclick="logout()" data-page-node-id="j5jzCtOyqY9EW8KJtQlujA">退出</button>
       </div>
     </div>
-    <div class="tab-nav">
-      <button class="active" onclick="switchTab('resources')">📦 资源管理</button>
-      <button onclick="switchTab('movies')">🎬 影视资源</button>
-      <button onclick="switchTab('defaultcards')">🃏 默认卡片</button>
+    <div class="tab-nav" data-page-node-id="NaRhXQjU97AO9QMmmR6k9F">
+      <button class="active" onclick="switchTab('resources')" data-page-node-id="3cfj0nblitYsSyx3e9EOYj">📦 资源管理</button>
+      <button onclick="switchTab('movies')" data-page-node-id="qTCb4kWGBT5gTiFFWJZo0E">🎬 影视资源</button>
+      <button onclick="switchTab('defaultcards')" data-page-node-id="lRml5es8PMkRjQGllnpSe2">🃏 默认卡片</button>
     </div>
 
-    <div class="stats-grid" id="statsGrid">
-      <div class="stat-card">
-        <div class="stat-value" id="statTotal">0</div>
-        <div class="stat-label">资源总数</div>
+    <div class="stats-grid" id="statsGrid" data-page-node-id="0wqZewXlfeLOQ4WLLz3Szw">
+      <div class="stat-card" data-page-node-id="G9bqBHT4z8hF3FOlxzOtPV">
+        <div class="stat-value" id="statTotal" data-page-node-id="mBsDUECAEIWDGbhEsAAasR">0</div>
+        <div class="stat-label" data-page-node-id="HAhJwDMZayjnXrPU5eIDWl">资源总数</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-value" id="statHot">0</div>
-        <div class="stat-label">热门资源</div>
+      <div class="stat-card" data-page-node-id="Y2NOvFl7LWnANOJLBXEeb2">
+        <div class="stat-value" id="statHot" data-page-node-id="4CwlBEh39NXxhmm61uVAJ1">0</div>
+        <div class="stat-label" data-page-node-id="UDQXw4tpaVv7hVk3IAEukI">热门资源</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-value" id="statCategories">0</div>
-        <div class="stat-label">分类数量</div>
+      <div class="stat-card" data-page-node-id="kStfisNBIJFEcQl2eQwuMV">
+        <div class="stat-value" id="statCategories" data-page-node-id="XXBUAmGrFPVhMrwt9ns1sD">0</div>
+        <div class="stat-label" data-page-node-id="6MgnW1fURiH110FtyC2k2W">分类数量</div>
       </div>
     </div>
 
     <!-- 资源列表 -->
-    <div class="resource-section" id="resourceSection">
-      <div class="section-header-bar">
-        <h2 class="section-title">资源列表</h2>
-        <button id="btnAddResource" class="btn btn-primary" onclick="openModal()" style="font-size:13px;padding:8px 18px">+ 添加资源</button>
-        <input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImport(event)">
+    <div class="resource-section" id="resourceSection" data-page-node-id="o1pdyumG9YJsFXoDjnuUrl">
+      <div class="section-header-bar" data-page-node-id="wbymEcXBq1KJB7aLzEnBEp">
+        <h2 class="section-title" data-page-node-id="vb6o0sqyL0IT2wA0BsqBQy">资源列表</h2>
+        <button id="btnAddResource" class="btn btn-primary" onclick="openModal()" style="font-size:13px;padding:8px 18px" data-page-node-id="xRhBos0oP4DbfCqA7sfJBu">+ 添加资源</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImport(event)" data-page-node-id="EnG57XSdYoiFtW7sG6ihRm">
       </div>
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>资源信息</th>
-              <th>分类</th>
-              <th>子分类</th>
-              <th>标签</th>
-              <th>链接</th>
-              <th>状态</th>
-              <th>操作</th>
+      <div class="table-container" data-page-node-id="LzOLCK0BqV30BdhFb0WWUz">
+        <table data-page-node-id="rbNDS10dYX13mfkVK4thp2">
+          <thead data-page-node-id="khYkxWMEypMDlE9q9RowLg">
+            <tr data-page-node-id="VQ44ZmuRVGEKwt3YneLs7M">
+              <th data-page-node-id="I9wBHxLllyYMwOQyFGpKa9">资源信息</th>
+              <th data-page-node-id="34DryOqyDbV5pIhOSbuSiW">分类</th>
+              <th data-page-node-id="4Or5Gm7tya2Ubt5nhXDBDA">子分类</th>
+              <th data-page-node-id="9ru6FEK0UDFKy09tTgu26j">标签</th>
+              <th data-page-node-id="YYpqtxKIgmtxeqsThefjUv">链接</th>
+              <th data-page-node-id="UNPInboA4jp3KqkBCbFU6D">状态</th>
+              <th data-page-node-id="p7CMCg6CuXI130wzuBG8gk">操作</th>
             </tr>
           </thead>
-          <tbody id="resourceTable">
+          <tbody id="resourceTable" data-page-node-id="taKyLyd7lb8e0txfSPBNpw">
             <!-- 动态生成 -->
           </tbody>
         </table>
-        <div class="empty-state" id="emptyState" style="display:none">
-          <div class="empty-icon">📦</div>
-          <div class="empty-text">暂无资源,点击"添加资源"开始</div>
+        <div class="empty-state" id="emptyState" style="display:none" data-page-node-id="cv7rWGZEqBMNWVRtFFHfKJ">
+          <div class="empty-icon" data-page-node-id="sCG0G4buFa4ilLYSTQgFl2">📦</div>
+          <div class="empty-text" data-page-node-id="rbjWW6WUGhxg9P2Wyo4e2B">暂无资源,点击"添加资源"开始</div>
         </div>
       </div>
     </div>
 
     <!-- 影视资源管理 -->
-    <div class="resource-section movie-section" id="movieSection">
-      <div class="section-header-bar">
-        <h2 class="section-title">影视资源库</h2>
+    <div class="resource-section movie-section" id="movieSection" data-page-node-id="tKEd0g0o5OMZ4TWc2UXucx">
+      <div class="section-header-bar" data-page-node-id="gTdj028XijAALA4eHfeoAB">
+        <h2 class="section-title" data-page-node-id="F1VYFB9LMDbWoGIMWIx0FV">影视资源库</h2>
       </div>
-      <div class="movie-search-bar">
-        <input type="text" id="movieSearchInput" placeholder="输入影视名称，如：流浪地球、甄嬛传..." onkeydown="if(event.key==='Enter')searchMovie()">
-        <select id="movieSearchType">
-          <option value="movie">电影</option>
-          <option value="tv">电视剧</option>
+      <div class="movie-search-bar" data-page-node-id="QAVnKrD1UZ2jE643G1XENJ">
+        <input type="text" id="movieSearchInput" placeholder="输入影视名称，如：流浪地球、甄嬛传..." onkeydown="if(event.key==='Enter')searchMovie()" data-page-node-id="FHgzRl2Hcr1pBvOGrpdjxa">
+        <select id="movieSearchType" data-page-node-id="pFjtFYw3aFyeUBB67MLeab">
+          <option value="movie" data-page-node-id="nEcUlmKznxT7U8XefJOQj7">电影</option>
+          <option value="tv" data-page-node-id="zzT6iRCLbabR9psmI6b4gS">电视剧</option>
         </select>
-        <button class="btn btn-primary" onclick="searchMovie()">🔍 搜索 TMDB</button>
-        <button class="btn btn-warning" onclick="loadTrending()">🔥 热门排行</button>
+        <button class="btn btn-primary" onclick="searchMovie()" data-page-node-id="59uG9z3FLu0A5zVSTfyGbN">🔍 搜索 TMDB</button>
+        <button class="btn btn-warning" onclick="loadTrending()" data-page-node-id="hfhsCgIGr2WdmjlIOVMfeG">🔥 热门排行</button>
       </div>
       <!-- 热门影视列表（勾选批量导入） -->
-      <div id="trendingPanel" style="display:none;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin-bottom:16px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-          <span style="font-weight:600">🔥 TMDB 本周热门（第<span id="trendingPage">1</span>页）</span>
-          <div style="display:flex;gap:8px">
-            <button class="btn btn-sm" onclick="toggleAllTrending(true)">全选</button>
-            <button class="btn btn-sm" onclick="toggleAllTrending(false)">取消全选</button>
-            <button class="btn btn-primary btn-sm" onclick="bulkImportTrending()">📥 批量导入选中</button>
-            <button class="btn btn-sm" onclick="document.getElementById('trendingPanel').style.display='none'">✕ 关闭</button>
+      <div id="trendingPanel" style="display:none;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin-bottom:16px" data-page-node-id="KcxNBMZiM0GxH5u6PpBs5U">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px" data-page-node-id="AD7RBbMISk59NKSfmG9pX6">
+          <span style="font-weight:600" data-page-node-id="lAJzOWeXQL2Kr70l4KRchd">🔥 TMDB 本周热门（第<span id="trendingPage" data-page-node-id="Z3rUZT5Wwu4ZFU1SEbpO3h">1</span>页）</span>
+          <div style="display:flex;gap:8px" data-page-node-id="H7Wz06V4AGHloR6otH4Uxh">
+            <button class="btn btn-sm" onclick="toggleAllTrending(true)" data-page-node-id="A8IrtjCYQTgbRmTkkn6pok">全选</button>
+            <button class="btn btn-sm" onclick="toggleAllTrending(false)" data-page-node-id="QsVXNBCrplWlAUmjEE7GPN">取消全选</button>
+            <button class="btn btn-primary btn-sm" onclick="bulkImportTrending()" data-page-node-id="zDPIUDPQYCcgTntFKnwmpJ">📥 批量导入选中</button>
+            <button class="btn btn-sm" onclick="document.getElementById('trendingPanel').style.display='none'" data-page-node-id="VMeUXuUvDf71wsK7KnwkPY">✕ 关闭</button>
           </div>
         </div>
-        <div id="trendingPagination" style="display:flex;gap:4px;margin-bottom:12px">
-          <button class="btn btn-sm" onclick="loadTrending(1)">上一页</button>
-          <button class="btn btn-sm" onclick="loadTrending(2)">下一页</button>
+        <div id="trendingPagination" style="display:flex;gap:4px;margin-bottom:12px" data-page-node-id="xahAYUqEID8if9CwPfNCT5">
+          <button class="btn btn-sm" onclick="loadTrending(1)" data-page-node-id="9vqGrA7TjfWkpDGDSEBsDp">上一页</button>
+          <button class="btn btn-sm" onclick="loadTrending(2)" data-page-node-id="m1sH6Nmo1U8CcDwsiWGa58">下一页</button>
         </div>
-        <div class="trending-grid" id="trendingGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;max-height:500px;overflow-y:auto"></div>
-        <div id="bulkImportStatus" style="margin-top:12px;display:none;color:#6e7681;font-size:13px"></div>
+        <div class="trending-grid" id="trendingGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;max-height:500px;overflow-y:auto" data-page-node-id="xBt10BkdX9TytdMpUdcBlR"></div>
+        <div id="bulkImportStatus" style="margin-top:12px;display:none;color:#6e7681;font-size:13px" data-page-node-id="d6ZFuN032Kd8HHjoNdJxSh"></div>
       </div>
-      <div id="movieSearchStatus" style="color:#6e7681;font-size:13px;margin-bottom:12px;display:none"></div>
-      <div class="movie-grid" id="movieGrid">
-        <div class="empty-state">
-          <div class="empty-icon">🎬</div>
-          <div class="empty-text">搜索影视名称，从 TMDB 获取封面和详情</div>
+      <div id="movieSearchStatus" style="color:#6e7681;font-size:13px;margin-bottom:12px;display:none" data-page-node-id="gaxNZcOaI71MPXHzZ24Tbk"></div>
+      <div class="movie-grid" id="movieGrid" data-page-node-id="vQBga5E7eZiijeuW9IG6cD">
+        <div class="empty-state" data-page-node-id="yhR0KOPpr9nAljRLqW2M3f">
+          <div class="empty-icon" data-page-node-id="VUXpR7qsroO0EQvVNFLIDU">🎬</div>
+          <div class="empty-text" data-page-node-id="FM0XFCj4sEjJGkEpbHvFRz">搜索影视名称，从 TMDB 获取封面和详情</div>
         </div>
       </div>
-      <div class="movie-detail-preview" id="movieDetailPreview">
-        <div class="preview-flex">
-          <img id="moviePreviewPoster" src="" alt="" style="width:150px;border-radius:8px;">
-          <div class="preview-info">
-            <h3 id="moviePreviewTitle"></h3>
-            <p>🎬 导演：<span id="moviePreviewDirector"></span></p>
-            <p>👥 主演：<span id="moviePreviewCast"></span></p>
-            <p>📅 年份：<span id="moviePreviewYear"></span> | ⭐ <span id="moviePreviewRating"></span> | 🏷 <span id="moviePreviewGenres"></span></p>
-            <p style="margin-top:8px" id="moviePreviewOverview"></p>
-            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap" id="moviePanLinks">
+      <div class="movie-detail-preview" id="movieDetailPreview" data-page-node-id="2AAAsaYKogvQJJBdjOiSjd">
+        <div class="preview-flex" data-page-node-id="hrOiSHwoq7lnbSmckhehIC">
+          <img id="moviePreviewPoster" src="" alt="" style="width:150px;border-radius:8px;" data-page-node-id="7DFmQBzxL7xhoheQ2fbotU">
+          <div class="preview-info" data-page-node-id="9rB555G23CONln5yciGufM">
+            <h3 id="moviePreviewTitle" data-page-node-id="BF99F70ujpbDnPRymSxAzO"></h3>
+            <p data-page-node-id="P2oXL8ZrwBnWMdI6JsohLP">🎬 导演：<span id="moviePreviewDirector" data-page-node-id="tgHeEcs0WKbctB889RREsK"></span></p>
+            <p data-page-node-id="7QIln3yQxMPTur10bAc0Li">👥 主演：<span id="moviePreviewCast" data-page-node-id="paPVZ44bPfayhbbClQ0mqU"></span></p>
+            <p data-page-node-id="56GvZJqiMFANtAosfRs6nw">📅 年份：<span id="moviePreviewYear" data-page-node-id="yBwb4yaFfGBFp0DhqroZEb"></span> | ⭐ <span id="moviePreviewRating" data-page-node-id="NnfIrSjtMcTa5OPnu7PV7L"></span> | 🏷 <span id="moviePreviewGenres" data-page-node-id="Wt7jTk7kc6jafhgJns1xvC"></span></p>
+            <p style="margin-top:8px" id="moviePreviewOverview" data-page-node-id="CO5bVWPV0RqCe2Z1iaX2ia"></p>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap" id="moviePanLinks" data-page-node-id="C85pLjZZstkgsDZlbn2HYv">
             </div>
-            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-              <select class="form-select" id="movieAddPanType" style="width:auto;">
-                <option value="baidu">百度网盘</option>
-                <option value="lanzou">蓝奏云</option>
-                <option value="123pan">123网盘</option>
-                <option value="aliyun">移动云盘</option>
-                <option value="quark">夸克网盘</option>
-                <option value="xunlei">迅雷云盘</option>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap" data-page-node-id="HFNbA8MUvhMFWip3uLykF1">
+              <select class="form-select" id="movieAddPanType" style="width:auto;" data-page-node-id="7Dri0fCHyCRYwyfZMQyaaH">
+                <option value="baidu" data-page-node-id="S9VNbQrPIrgjqUuP5pVgq6">百度网盘</option>
+                <option value="lanzou" data-page-node-id="FxyK4brcQ0GuanFqC4Pdaa">蓝奏云</option>
+                <option value="123pan" data-page-node-id="iviOWL3xV0XGZ7wpL3AbIS">123网盘</option>
+                <option value="aliyun" data-page-node-id="NWfAqV1KBJCCwNDJx0dKRa">移动云盘</option>
+                <option value="quark" data-page-node-id="Dkti9ocHEy9Py6zjrRYHMk">夸克网盘</option>
+                <option value="xunlei" data-page-node-id="IL0uVigrxuQDGb6zqP7IKg">迅雷云盘</option>
               </select>
-              <input type="text" class="form-input" id="movieAddPanLink" placeholder="网盘链接" style="width:220px;">
-              <input type="text" class="form-input" id="movieAddPanCode" placeholder="提取码" style="width:80px;">
-              <button class="btn btn-sm btn-primary" onclick="addMoviePanLink()">+ 添加网盘</button>
+              <input type="text" class="form-input" id="movieAddPanLink" placeholder="网盘链接" style="width:220px;" data-page-node-id="PIX77FZArbSVbznerxcHPg">
+              <input type="text" class="form-input" id="movieAddPanCode" placeholder="提取码" style="width:80px;" data-page-node-id="lUZyZLosScT386HpKBCmbA">
+              <button class="btn btn-sm btn-primary" onclick="addMoviePanLink()" data-page-node-id="dEnyGxmj1B9mtjhY5R4bK6">+ 添加网盘</button>
             </div>
-            <div style="margin-top:16px;display:flex;gap:8px">
-              <button class="btn btn-success" onclick="importMovie()">✅ 导入到影视库</button>
-              <button class="btn btn-secondary" onclick="document.getElementById('movieDetailPreview').style.display='none';">取消</button>
+            <div style="margin-top:16px;display:flex;gap:8px" data-page-node-id="Zheqy3por7tt1uV08sWWEJ">
+              <button class="btn btn-success" onclick="importMovie()" data-page-node-id="fdAA4atoexbOYkRbVEKbFX">✅ 导入到影视库</button>
+              <button class="btn btn-secondary" onclick="document.getElementById('movieDetailPreview').style.display='none';" data-page-node-id="uZSj0l8UJ0MQkejoW6iC2S">取消</button>
             </div>
           </div>
         </div>
       </div>
       <!-- 已入库影视列表 -->
-      <div style="margin-top:40px">
-        <div class="section-header-bar">
-          <h2 class="section-title">已入库影视</h2>
-          <button class="btn btn-warning" onclick="autoMatchAllPan()">🔍 一键补全网盘</button>
+      <div style="margin-top:40px" data-page-node-id="QFjBFFICuVh9zjmWylct5D">
+        <div class="section-header-bar" data-page-node-id="cEz8LUuif0cCiLvCmGLMry">
+          <h2 class="section-title" data-page-node-id="VmEgCb8NCpH7fCbEPHCtnq">已入库影视</h2>
+          <button class="btn btn-warning" onclick="autoMatchAllPan()" data-page-node-id="BpRO7Q9tcqL0raH1sanFwj">🔍 一键补全网盘</button>
         </div>
-        <div id="autoMatchStatus" style="display:none;color:#6e7681;font-size:13px;margin:8px 0"></div>
-        <div class="movie-grid" id="movieImportedGrid"></div>
+        <div id="autoMatchStatus" style="display:none;color:#6e7681;font-size:13px;margin:8px 0" data-page-node-id="0j04QxE2c1L9DjD37Ax9CI"></div>
+        <div class="movie-grid" id="movieImportedGrid" data-page-node-id="zjBT0Rae3g8rCfJCzXI21n"></div>
       </div>
     </div>
 
   <!-- 默认卡片管理 -->
-  <div class="resource-section" id="defaultCardsSection" style="display:none">
-    <div class="section-header-bar">
-      <h2 class="section-title">📌 默认卡片管理</h2>
-      <div class="dc-toolbar-actions">
-        <button class="btn btn-primary" onclick="dcAddCard()">+ 添加卡片</button>
-        <button class="btn btn-success" id="dcSaveBtn" onclick="dcSaveAll()">保存到后端</button>
+  <div class="resource-section" id="defaultCardsSection" style="display:none" data-page-node-id="BrgLGfNpwGAS5x5AvtO0CA">
+    <div class="section-header-bar" data-page-node-id="UiYxbD94gVP9yKT7NVVAhI">
+      <h2 class="section-title" data-page-node-id="r8Jy7QVm2gEgiwszF1OXHR">📌 默认卡片管理</h2>
+      <div class="dc-toolbar-actions" data-page-node-id="izoj4tNIlQmFYLiD9KBwC0">
+        <button class="btn btn-primary" onclick="dcAddCard()" data-page-node-id="whcx4QcERNPAibcCDEzNhE">+ 添加卡片</button>
+        <button class="btn btn-success" id="dcSaveBtn" onclick="dcSaveAll()" data-page-node-id="QetYuOYuSuKiTjetjoZvV9">保存到后端</button>
       </div>
     </div>
-    <div class="dc-cat-bar">
-      <span class="dc-cat-label">📂 分类</span>
-        <div class="dc-cat-tabs" id="dcCatTabs">
+    <div class="dc-cat-bar" data-page-node-id="OwVWWSzitSu9d1MPIAKpT9">
+      <span class="dc-cat-label" data-page-node-id="mpeNIetSyRBBB37jyQZYB4">📂 分类</span>
+        <div class="dc-cat-tabs" id="dcCatTabs" data-page-node-id="2Bqrqitc7kimmrnRZXrylC">
           <!-- 动态渲染分类标签 -->
         </div>
-        <button class="dc-cat-add-btn" onclick="dcAddCat()" title="新增分类">+ 新增</button>
+        <button class="dc-cat-add-btn" onclick="dcAddCat()" title="新增分类" data-page-node-id="TWbCtDVW9AIEGp6UF3RgrA">+ 新增</button>
       </div>
       <!-- 分类标签右键菜单 -->
-      <div class="dc-cat-menu" id="dcCatMenu">
-        <button class="dc-cat-menu-item" onclick="dcCatMenuEdit()">✏️ 修改名称</button>
-        <button class="dc-cat-menu-item danger" onclick="dcCatMenuDelete()">🗑️ 删除分类</button>
+      <div class="dc-cat-menu" id="dcCatMenu" data-page-node-id="pT9cURoviWNENLnHbSE48K">
+        <button class="dc-cat-menu-item" onclick="dcCatMenuEdit()" data-page-node-id="NkHEMoCPP0gNvSfLMbACVW">✏️ 修改名称</button>
+        <button class="dc-cat-menu-item danger" onclick="dcCatMenuDelete()" data-page-node-id="2IqUUhJxEyWWMEFpJNivRA">🗑️ 删除分类</button>
       </div>
-      <div id="dcLoading" style="text-align:center;padding:50px 20px;color:#8b949e;font-size:14px"><div style="display:inline-flex;align-items:center;gap:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>正在加载卡片数据...</div></div>
-      <div id="dcEmpty" style="display:none;text-align:center;padding:50px 20px;color:#6e7681;font-size:14px">📭 暂无卡片，点击右上角"+ 添加卡片"开始</div>
-      <div id="dcList" class="dc-grid"></div>
+      <div id="dcLoading" style="text-align:center;padding:50px 20px;color:#8b949e;font-size:14px" data-page-node-id="jLxf2c6iqKOhxiKgI4KYsy"><div style="display:inline-flex;align-items:center;gap:10px" data-page-node-id="HXAH8n5IDzMIfZgVqwK2jM"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite" data-page-node-id="A1cU2te6L2lb0A5el6R5uE"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" data-page-node-id="xsyOYe3SsE2jMSLVrneMmT"/></svg>正在加载卡片数据...</div></div>
+      <div id="dcEmpty" style="display:none;text-align:center;padding:50px 20px;color:#6e7681;font-size:14px" data-page-node-id="bfiqCcQ5kYxBjv3Ipgox1n">📭 暂无卡片，点击右上角"+ 添加卡片"开始</div>
+      <div id="dcList" class="dc-grid" data-page-node-id="vfVvNrEzEs74ro43Tk0sbD"></div>
   </div>
 
   </div>  <!-- /admin-page -->
 
   <!-- 添加/编辑模态框 -->
-  <div class="modal" id="resourceModal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3 class="modal-title" id="modalTitle">添加资源</h3>
-        <button class="modal-close" onclick="closeModal()">&times;</button>
+  <div class="modal" id="resourceModal" data-page-node-id="IxiHbGSm1TLAfxQEilydSo">
+    <div class="modal-content" data-page-node-id="AiC62bx7MhYUvp9GJZNUoq">
+      <div class="modal-header" data-page-node-id="hkphicSAZF5756RByM32Zl">
+        <h3 class="modal-title" id="modalTitle" data-page-node-id="SmwxH8jwHc99fMIu7OgRHx">添加资源</h3>
+        <button class="modal-close" onclick="closeModal()" data-page-node-id="kwaZyE5oIUP2JwiMx1tH8M">&times;</button>
       </div>
-      <div class="modal-body">
-        <input type="hidden" id="editId">
-        <div class="form-group">
-          <label class="form-label">资源标题 *</label>
-          <input type="text" class="form-input" id="resTitle" placeholder="输入资源标题">
+      <div class="modal-body" data-page-node-id="47Do5C2iuBrQDbTAsRrDdF">
+        <input type="hidden" id="editId" data-page-node-id="zyssAbx8If5eKPMjkcGUoC">
+        <div class="form-group" data-page-node-id="HrfdNOlWXHuFl2oegUaeWk">
+          <label class="form-label" data-page-node-id="FVIwlIjEOwN1CWA4VLGune">资源标题 *</label>
+          <input type="text" class="form-input" id="resTitle" placeholder="输入资源标题" data-page-node-id="cgPwqj64IOqxbfBUJYDkhn">
         </div>
-        <div class="form-group">
-          <label class="form-label">资源描述</label>
+        <div class="form-group" data-page-node-id="TKUSeDcyvF6kVt1f1Qa9is">
+          <label class="form-label" data-page-node-id="GQOHOm4h831xbMu0ZZRygk">资源描述</label>
           <textarea class="form-textarea" id="resDesc" placeholder="简短描述资源内容"></textarea>
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">主分类 *</label>
-            <select class="form-select" id="resCategory" onchange="onCategoryChange()">
-              <option value="">请选择</option>
-              <option value="software">软件工具</option>
-              <option value="learning">学习资源</option>
-              <option value="tools">实用工具</option>
-              <option value="movie">影视资源</option>
+        <div class="form-row" data-page-node-id="zFnlktSsOxk2I8GEakCUub">
+          <div class="form-group" data-page-node-id="gS4kOdsJnLL0aCIokdo5jU">
+            <label class="form-label" data-page-node-id="GxaHAX4F8EY0AimFyVgNUw">主分类 *</label>
+            <select class="form-select" id="resCategory" onchange="onCategoryChange()" data-page-node-id="XDfi5v0C0EKCGmlqEEbdGI">
+              <option value="" data-page-node-id="Hf5NQCL3A2hQjLRPBPVEcw">请选择</option>
+              <option value="software" data-page-node-id="EtWeT6n7EUeE3gsIlVAMrw">软件工具</option>
+              <option value="learning" data-page-node-id="J4obNmZUc3Q5H871mlXo9B">学习资源</option>
+              <option value="tools" data-page-node-id="mEJjtPXZXa5eJASLvTDd2a">实用工具</option>
+              <option value="movie" data-page-node-id="AQd2dapXacmsmfkJPcPZED">影视资源</option>
             </select>
           </div>
-          <div class="form-group">
-            <label class="form-label">子分类(软件工具必选)</label>
-            <select class="form-select" id="resSubCategory">
-              <option value="">请选择</option>
-              <option value="pc">电脑软件</option>
-              <option value="mobile">手机软件</option>
+          <div class="form-group" data-page-node-id="bvn7sE3nJ3uivDeWpuQg3X">
+            <label class="form-label" data-page-node-id="SKAvUnhUzqqEOzVdloAuhS">子分类(软件工具必选)</label>
+            <select class="form-select" id="resSubCategory" data-page-node-id="bzPHVElkpn3bHRK77h2akK">
+              <option value="" data-page-node-id="8xjPwyF7xeitrJifkibm1G">请选择</option>
+              <option value="pc" data-page-node-id="L42ol0TWaja75DvQFdxfoH">电脑软件</option>
+              <option value="mobile" data-page-node-id="4g4N9pccynl0q4av5dWkHU">手机软件</option>
             </select>
           </div>
         </div>
-        <div class="form-group">
-          <label class="form-label">标签(用逗号分隔)</label>
-          <input type="text" class="form-input" id="resTags" placeholder="播放器, 工具, PC">
+        <div class="form-group" data-page-node-id="hZ2zYxkXbavgUfPNBtjnzM">
+          <label class="form-label" data-page-node-id="MpXyD6jsE0H3I42yCs6iHn">标签(用逗号分隔)</label>
+          <input type="text" class="form-input" id="resTags" placeholder="播放器, 工具, PC" data-page-node-id="z069TXdThcF79AFCXA6Nqh">
         </div>
-        <div class="form-group">
-          <label class="form-label">资源链接</label>
-          <input type="url" class="form-input" id="resLink" placeholder="https://example.com">
+        <div class="form-group" data-page-node-id="u7zdkM53Vsvx1JDMa13UYC">
+          <label class="form-label" data-page-node-id="dLjiGKCkVHZUIvNwpTaAJt">资源链接</label>
+          <input type="url" class="form-input" id="resLink" placeholder="https://example.com" data-page-node-id="TrmiFA0xJVVCzuj1OzK2fm">
         </div>
 
         <!-- 多网盘 -->
-        <div class="form-group">
-          <label class="form-label">网盘链接</label>
-          <div class="pan-group">
-            <div class="pan-group-title">百度网盘</div>
-            <div class="pan-group-row">
-              <input type="url" class="form-input" id="pan_baidu_link" placeholder="链接">
-              <input type="text" class="form-input" id="pan_baidu_code" placeholder="提取码">
+        <div class="form-group" data-page-node-id="6XfgJZJCbbn36jDmwq0phI">
+          <label class="form-label" data-page-node-id="3fnKHz0YIxREQSoukcsy30">网盘链接</label>
+          <div class="pan-group" data-page-node-id="vmTHFf6d3wbhFutqkwC1ta">
+            <div class="pan-group-title" data-page-node-id="XpklqqUAbHxyGsl59cvxX8">百度网盘</div>
+            <div class="pan-group-row" data-page-node-id="x7bw2DYEfJ5KaMgLHGwKC7">
+              <input type="url" class="form-input" id="pan_baidu_link" placeholder="链接" data-page-node-id="plJObAxNUHnMjraEMdmEnI">
+              <input type="text" class="form-input" id="pan_baidu_code" placeholder="提取码" data-page-node-id="5YM6ryNaDCxeFnj6qjthJD">
             </div>
           </div>
-          <div class="pan-group">
-            <div class="pan-group-title">蓝奏云</div>
-            <div class="pan-group-row">
-              <input type="url" class="form-input" id="pan_lanzou_link" placeholder="链接">
-              <input type="text" class="form-input" id="pan_lanzou_code" placeholder="提取码">
+          <div class="pan-group" data-page-node-id="K4RkzEBlhEGRDwtg4Qhk8x">
+            <div class="pan-group-title" data-page-node-id="cKHtFFtgiZ6oGEVqxM6RwM">蓝奏云</div>
+            <div class="pan-group-row" data-page-node-id="4kwFg2uO3DBg4Fmvp1oJzy">
+              <input type="url" class="form-input" id="pan_lanzou_link" placeholder="链接" data-page-node-id="PYCSgT1hDv2P5ND27ebAh9">
+              <input type="text" class="form-input" id="pan_lanzou_code" placeholder="提取码" data-page-node-id="AHS9vBxsGVusNfUzOtQNYB">
             </div>
           </div>
-          <div class="pan-group">
-            <div class="pan-group-title">123网盘</div>
-            <div class="pan-group-row">
-              <input type="url" class="form-input" id="pan_123pan_link" placeholder="链接">
-              <input type="text" class="form-input" id="pan_123pan_code" placeholder="提取码">
+          <div class="pan-group" data-page-node-id="3v1w2Q9VGemufZ0qzIid7O">
+            <div class="pan-group-title" data-page-node-id="Czs3DLMPPCzE20LQSPAeuc">123网盘</div>
+            <div class="pan-group-row" data-page-node-id="b7bPkldjmaLMUfKuPikm6q">
+              <input type="url" class="form-input" id="pan_123pan_link" placeholder="链接" data-page-node-id="dYqDFPy4DfsJuJ3H8HY8Zr">
+              <input type="text" class="form-input" id="pan_123pan_code" placeholder="提取码" data-page-node-id="9jxe7VKtdIWqsc5d6sxJ5B">
             </div>
           </div>
-          <div class="pan-group">
-            <div class="pan-group-title">移动云盘</div>
-            <div class="pan-group-row">
-              <input type="url" class="form-input" id="pan_aliyun_link" placeholder="链接">
-              <input type="text" class="form-input" id="pan_aliyun_code" placeholder="提取码">
+          <div class="pan-group" data-page-node-id="9e2qXDdMGVLmcLk6vgGKuf">
+            <div class="pan-group-title" data-page-node-id="7arDODP3cHWfhWLmUQ0gFo">移动云盘</div>
+            <div class="pan-group-row" data-page-node-id="jQNr4adbh1FLpp7X67k4rb">
+              <input type="url" class="form-input" id="pan_aliyun_link" placeholder="链接" data-page-node-id="HlJpXCaOHFtDwVHSqrxQqz">
+              <input type="text" class="form-input" id="pan_aliyun_code" placeholder="提取码" data-page-node-id="fFGH45NfTg3KEMM2Q9qZN4">
             </div>
           </div>
-          <div class="pan-group">
-            <div class="pan-group-title">夸克网盘</div>
-            <div class="pan-group-row">
-              <input type="url" class="form-input" id="pan_quark_link" placeholder="链接">
-              <input type="text" class="form-input" id="pan_quark_code" placeholder="提取码">
+          <div class="pan-group" data-page-node-id="vltdKCHM5ICbJkIZU5yvWT">
+            <div class="pan-group-title" data-page-node-id="cDofePZwXB3spgiKlsJx8j">夸克网盘</div>
+            <div class="pan-group-row" data-page-node-id="qcQzxuioq5gEtEUMQQmaUo">
+              <input type="url" class="form-input" id="pan_quark_link" placeholder="链接" data-page-node-id="j2S7zCxUsBgO5KA4EBDida">
+              <input type="text" class="form-input" id="pan_quark_code" placeholder="提取码" data-page-node-id="vnsErhvxAkF5RDwMOqdla9">
             </div>
           </div>
-          <div class="pan-group">
-            <div class="pan-group-title">迅雷云盘</div>
-            <div class="pan-group-row">
-              <input type="url" class="form-input" id="pan_xunlei_link" placeholder="链接">
-              <input type="text" class="form-input" id="pan_xunlei_code" placeholder="提取码">
+          <div class="pan-group" data-page-node-id="IcIdnSv5TqeJ0DwVHoMFIL">
+            <div class="pan-group-title" data-page-node-id="jKgA4tkxKbDfGiEWEeVp4k">迅雷云盘</div>
+            <div class="pan-group-row" data-page-node-id="Z0VdZTw9vEkxF8vII1bkFm">
+              <input type="url" class="form-input" id="pan_xunlei_link" placeholder="链接" data-page-node-id="AXz03afBz0n21JLcOu3q6E">
+              <input type="text" class="form-input" id="pan_xunlei_code" placeholder="提取码" data-page-node-id="9vAa5MxI12xhEfSFNNcGd8">
             </div>
           </div>
         </div>
 
-        <div class="form-group">
-          <label class="form-label">图标 URL</label>
-          <div style="display:flex;gap:8px;">
-            <input type="url" class="form-input" id="resIcon" placeholder="https://...或点右侧按钮上传" oninput="previewIcon()" style="flex:1;">
-            <button type="button" class="btn btn-sm" onclick="uploadImage('icon')" style="white-space:nowrap;">📁 上传</button>
+        <div class="form-group" data-page-node-id="YH015fYnXY5CK22yQBvjcP">
+          <label class="form-label" data-page-node-id="KIx60msc5uGzrCOE4ji45g">图标 URL</label>
+          <div style="display:flex;gap:8px;" data-page-node-id="4UEH3axgtTz38E471XZr5b">
+            <input type="url" class="form-input" id="resIcon" placeholder="https://...或点右侧按钮上传" oninput="previewIcon()" style="flex:1;" data-page-node-id="EnbMQxxBQXlkTTT9mAgGo1">
+            <button type="button" class="btn btn-sm" onclick="uploadImage('icon')" style="white-space:nowrap;" data-page-node-id="pSHidPRXGBBhBQWsKTM39Q">📁 上传</button>
           </div>
-          <img id="iconPreview" style="display:none;width:64px;height:64px;border-radius:8px;margin-top:8px;object-fit:cover;border:1px solid #30363d;">
+          <img id="iconPreview" style="display:none;width:64px;height:64px;border-radius:8px;margin-top:8px;object-fit:cover;border:1px solid #30363d;" data-page-node-id="iPeiNdMGYIyRMg72zpma2S">
         </div>
-        <div class="form-group">
-          <label class="form-label">截图/预览图 URL</label>
-          <div style="display:flex;gap:8px;">
-            <input type="url" class="form-input" id="resScreenshot" placeholder="https://...或点右侧按钮上传" oninput="previewScreenshot()" style="flex:1;">
-            <button type="button" class="btn btn-sm" onclick="uploadImage('screenshot')" style="white-space:nowrap;">📁 上传</button>
+        <div class="form-group" data-page-node-id="6rdR8Passszth21xcc8eMt">
+          <label class="form-label" data-page-node-id="QLcCzccn8aSKalOHV9SuGq">截图/预览图 URL</label>
+          <div style="display:flex;gap:8px;" data-page-node-id="MZlZ12uBnFClpyTRBC8oWs">
+            <input type="url" class="form-input" id="resScreenshot" placeholder="https://...或点右侧按钮上传" oninput="previewScreenshot()" style="flex:1;" data-page-node-id="aoVs5c6PHSOOJbUlflny2C">
+            <button type="button" class="btn btn-sm" onclick="uploadImage('screenshot')" style="white-space:nowrap;" data-page-node-id="j2ZardC1rV9kDICvqbzzRL">📁 上传</button>
           </div>
-          <img id="screenshotPreview" style="display:none;max-width:100%;max-height:200px;border-radius:8px;margin-top:8px;object-fit:contain;border:1px solid #30363d;">
+          <img id="screenshotPreview" style="display:none;max-width:100%;max-height:200px;border-radius:8px;margin-top:8px;object-fit:contain;border:1px solid #30363d;" data-page-node-id="E9fwLxSjtPBbTjaUtFT0Ge">
         </div>
-        <input type="file" id="_uploadInput" accept="image/*" style="display:none;" onchange="handleImageSelect(this)">
-        <div class="form-group">
-          <label class="checkbox-group">
-            <input type="checkbox" id="resHot">
-            <span>设为热门资源(首页展示)</span>
+        <input type="file" id="_uploadInput" accept="image/*" style="display:none;" onchange="handleImageSelect(this)" data-page-node-id="Tg8pAoIzQaN8jN0z8uyfil">
+        <div class="form-group" data-page-node-id="L5q0DFDgfplDw9HINSz3Dn">
+          <label class="checkbox-group" data-page-node-id="SkxNWvAhMC2lzx7MEf5Rlg">
+            <input type="checkbox" id="resHot" data-page-node-id="WVR1BHZ489RKvF9PPCagI3">
+            <span data-page-node-id="PLJU56UZ47AugbxBa1Eaud">设为热门资源(首页展示)</span>
           </label>
         </div>
       </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" onclick="closeModal()">取消</button>
-        <button class="btn btn-primary" onclick="saveResource()">保存</button>
+      <div class="modal-footer" data-page-node-id="njl3xRdKY7dJIqYbqxgAMH">
+        <button class="btn btn-secondary" onclick="closeModal()" data-page-node-id="5QBktzBqGzfxmSZX4fqKCs">取消</button>
+        <button class="btn btn-primary" onclick="saveResource()" data-page-node-id="w5GEpiQPUYI79zGKx4DYtY">保存</button>
       </div>
     </div>
   </div>
 
   <!-- 修改密码模态框 -->
-  <div class="modal" id="passwordModal">
-    <div class="modal-content" style="max-width: 400px;">
-      <div class="modal-header">
-        <h3 class="modal-title">修改密码</h3>
-        <button class="modal-close" onclick="closePasswordModal()">&times;</button>
+  <div class="modal" id="passwordModal" data-page-node-id="NRwRt92kcLDnoPDncD6BC3">
+    <div class="modal-content" style="max-width: 400px;" data-page-node-id="fITNM3r0yOEiwS4Kp8ITBI">
+      <div class="modal-header" data-page-node-id="32IGZfBcTclNMORqWF30Jk">
+        <h3 class="modal-title" data-page-node-id="tDgArOaaH756MdbZONVd1n">修改密码</h3>
+        <button class="modal-close" onclick="closePasswordModal()" data-page-node-id="v3AyM4JiTHXd8loFNIbf8c">&times;</button>
       </div>
-      <div class="modal-body">
-        <div class="form-group">
-          <label class="form-label">当前密码</label>
-          <input type="password" class="form-input" id="oldPassword" placeholder="输入当前密码">
+      <div class="modal-body" data-page-node-id="BiA5XkTA0XAmSbizi9XXi0">
+        <div class="form-group" data-page-node-id="Bxf8sY0ArtDrjUxauHHmve">
+          <label class="form-label" data-page-node-id="knmgh2CwHzFlAeIVXKSGXr">当前密码</label>
+          <input type="password" class="form-input" id="oldPassword" placeholder="输入当前密码" data-page-node-id="4UN7BoUzvAY8ib0rhQztyw">
         </div>
-        <div class="form-group">
-          <label class="form-label">新密码</label>
-          <input type="password" class="form-input" id="newPassword" placeholder="输入新密码">
+        <div class="form-group" data-page-node-id="XGOrGYUpSFCiVsCuARrj7z">
+          <label class="form-label" data-page-node-id="YFbiux4wrLbsXvCF47KE8B">新密码</label>
+          <input type="password" class="form-input" id="newPassword" placeholder="输入新密码" data-page-node-id="95WBrwby8KmIYGIH9J56El">
         </div>
-        <div class="form-group">
-          <label class="form-label">确认新密码</label>
-          <input type="password" class="form-input" id="confirmPassword" placeholder="再次输入新密码">
+        <div class="form-group" data-page-node-id="IKnD1g6DbSexy9exzNpsLC">
+          <label class="form-label" data-page-node-id="kDITuWfImWQJmIPh3xWGNb">确认新密码</label>
+          <input type="password" class="form-input" id="confirmPassword" placeholder="再次输入新密码" data-page-node-id="cD9qtF2jihUZLTqiVnQRJU">
         </div>
-        <p id="passwordError" style="color: #f85149; font-size: 14px; display: none;"></p>
-        <p id="passwordSuccess" style="color: #3fb950; font-size: 14px; display: none;">密码修改成功!</p>
+        <p id="passwordError" style="color: #f85149; font-size: 14px; display: none;" data-page-node-id="QER6Au7exOYaAq1dF3ecAk"></p>
+        <p id="passwordSuccess" style="color: #3fb950; font-size: 14px; display: none;" data-page-node-id="5QdDDuwR17wmgw0tgDkeh6">密码修改成功!</p>
       </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" onclick="closePasswordModal()">取消</button>
-        <button class="btn btn-primary" onclick="changePassword()">保存</button>
+      <div class="modal-footer" data-page-node-id="ArfFKD02E1ScklwBgErltH">
+        <button class="btn btn-secondary" onclick="closePasswordModal()" data-page-node-id="ICyltoQBVXJ5i3mCglgy0h">取消</button>
+        <button class="btn btn-primary" onclick="changePassword()" data-page-node-id="uELXJlG1UloC3TL0tI1FfG">保存</button>
       </div>
     </div>
   </div>
 
   <!-- API 配置模态框 -->
-  <div class="modal" id="apiConfigModal">
-    <div class="modal-content" style="max-width: 500px;">
-      <div class="modal-header">
-        <h3 class="modal-title">API 配置</h3>
-        <button class="modal-close" onclick="closeApiConfigModal()">&times;</button>
+  <div class="modal" id="apiConfigModal" data-page-node-id="hGGofwlxGyCeaPFgcypjtR">
+    <div class="modal-content" style="max-width: 500px;" data-page-node-id="wzwQIp7tcbDIfJoDIyAV2C">
+      <div class="modal-header" data-page-node-id="fciEe5Bojp0rfXxzTAgI1S">
+        <h3 class="modal-title" data-page-node-id="4k6OkCI7h0cxjeUJqcDowt">API 配置</h3>
+        <button class="modal-close" onclick="closeApiConfigModal()" data-page-node-id="9miRihBFJJ4B3kbuL12LlJ">&times;</button>
       </div>
-      <div class="modal-body">
-        <p style="color: #8b949e; font-size: 13px; margin-bottom: 16px; line-height: 1.6;">
-          配置 Cloudflare Worker API 地址后,管理后台的数据将同步到云端数据库,小程序端可以实时获取。<br><br>
-          需要先部署 Worker,详见 <a href="../cloudflare/README.md" target="_blank" style="color:#3b82f6;">部署文档</a>。
+      <div class="modal-body" data-page-node-id="D2eT6HYfFXxBXgEud9CWaR">
+        <p style="color: #8b949e; font-size: 13px; margin-bottom: 16px; line-height: 1.6;" data-page-node-id="ybZPuls38NqO4kENCJDqzg">
+          配置 Cloudflare Worker API 地址后,管理后台的数据将同步到云端数据库,小程序端可以实时获取。<br data-page-node-id="IGJYn8XPVE4OC6pSyBgbJt"><br data-page-node-id="2PqiSNcElsVDnAcxTdD2l9">
+          需要先部署 Worker,详见 <a href="../cloudflare/README.md" target="_blank" style="color:#3b82f6;" data-page-node-id="qQ4yYRNI2fx3teZIhKR7rE">部署文档</a>。
         </p>
-        <div class="form-group">
-          <label class="form-label">搜索热词（用逗号分隔）</label>
+        <div class="form-group" data-page-node-id="1R97jdTBiELwOJvmFgqXZg">
+          <label class="form-label" data-page-node-id="tUExPm6AEsikqoF4bWkTIA">搜索热词（用逗号分隔）</label>
           <textarea class="form-input" id="hotTagsInput" rows="2" style="resize:vertical;min-height:40px;" placeholder="7-Zip,Chrome,PS教程,单机游戏"></textarea>
-          <p style="color: #6e7681; font-size: 12px; margin-top: 4px;">
-            用<strong>英文逗号</strong>分隔，如：7-Zip,Chrome,电影天堂。保存后前端搜索页显示这些推荐词。
+          <p style="color: #6e7681; font-size: 12px; margin-top: 4px;" data-page-node-id="CDCwLZKFxspShpWfu8Kxkf">
+            用<strong data-page-node-id="vLnVUF1HDYHhHvMK5rJZSo">英文逗号</strong>分隔，如：7-Zip,Chrome,电影天堂。保存后前端搜索页显示这些推荐词。
           </p>
         </div>
-        <div class="form-group">
-          <label class="form-label">API 基础地址</label>
-          <input type="text" class="form-input" id="apiBaseUrl" placeholder="https://your-worker.your-subdomain.workers.dev">
-          <p style="color: #6e7681; font-size: 12px; margin-top: 6px;">
+        <div class="form-group" data-page-node-id="yGgVEDqUOJSSSwQ8zqU7GX">
+          <label class="form-label" data-page-node-id="RrCajhJuGrAn4Qv8XS6BLz">API 基础地址</label>
+          <input type="text" class="form-input" id="apiBaseUrl" placeholder="https://your-worker.your-subdomain.workers.dev" data-page-node-id="yFpn0zb82UFl2SIendtaHD">
+          <p style="color: #6e7681; font-size: 12px; margin-top: 6px;" data-page-node-id="oCndETkWGvTFgchlEhbI2d">
             例如: https://resource-nav-api.your-subdomain.workers.dev
           </p>
         </div>
-        <div class="form-group">
-          <label class="checkbox-group">
-            <input type="checkbox" id="apiEnabled">
-            <span>启用 API 同步(勾选后数据读写走云端)</span>
+        <div class="form-group" data-page-node-id="Qblv8oTiAkwCWu4h8F6XYN">
+          <label class="checkbox-group" data-page-node-id="h6hYBHXhuy3WmOnjUGSWZY">
+            <input type="checkbox" id="apiEnabled" data-page-node-id="k8Hbmn927FlzP7IkDccPJm">
+            <span data-page-node-id="fvjwIWX1AddBGQmQJDn2nN">启用 API 同步(勾选后数据读写走云端)</span>
           </label>
         </div>
-        <p id="apiConfigError" style="color: #f85149; font-size: 14px; display: none;"></p>
-        <p id="apiConfigSuccess" style="color: #3fb950; font-size: 14px; display: none;">配置已保存!</p>
+        <p id="apiConfigError" style="color: #f85149; font-size: 14px; display: none;" data-page-node-id="bRWF6743fUss2Gl8XwW9EM"></p>
+        <p id="apiConfigSuccess" style="color: #3fb950; font-size: 14px; display: none;" data-page-node-id="NzhQXpVQjIvhfZH11yXIGC">配置已保存!</p>
       </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" onclick="closeApiConfigModal()">取消</button>
-        <button class="btn btn-primary" onclick="saveApiConfig()">保存配置</button>
-        <button class="btn btn-success" onclick="testApiConnection()">测试连接</button>
+      <div class="modal-footer" data-page-node-id="MWaQo1o8dr0lMUGx3SazW5">
+        <button class="btn btn-secondary" onclick="closeApiConfigModal()" data-page-node-id="pETLb0dVzCozP1GGGS5qpc">取消</button>
+        <button class="btn btn-primary" onclick="saveApiConfig()" data-page-node-id="6LXutm5tvyuS54hB57Rx5C">保存配置</button>
+        <button class="btn btn-success" onclick="testApiConnection()" data-page-node-id="dPewJ2Q1gWeHNGyrAZO6Ce">测试连接</button>
       </div>
     </div>
   </div>
 
   <!-- 导出模态框 -->
-  <div class="modal" id="exportModal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3 class="modal-title">导出数据</h3>
-        <button class="modal-close" onclick="closeExportModal()">&times;</button>
+  <div class="modal" id="exportModal" data-page-node-id="s12TAsBukpm8cxgs8SPgFt">
+    <div class="modal-content" data-page-node-id="GLcvMiyHyQ9ei5pjRJyJo3">
+      <div class="modal-header" data-page-node-id="XVuNDxud29PIFSJI45VJQp">
+        <h3 class="modal-title" data-page-node-id="AuH6bA4ORaWUrT03msCjms">导出数据</h3>
+        <button class="modal-close" onclick="closeExportModal()" data-page-node-id="oHdcs6DvW4BD6KQomqGcrh">&times;</button>
       </div>
-      <div class="modal-body">
-        <p style="margin-bottom: 12px; color: #8b949e;">复制以下 JSON 代码,可用于导入或备份:</p>
-        <div class="code-block" id="exportCode"></div>
+      <div class="modal-body" data-page-node-id="Y7ObAmSJkfrE9j9fw0AwbR">
+        <p style="margin-bottom: 12px; color: #8b949e;" data-page-node-id="BgSJR5GwBpiLN9aZdJoJhN">复制以下 JSON 代码,可用于导入或备份:</p>
+        <div class="code-block" id="exportCode" data-page-node-id="E4v5ghrjgLBE2L3ycjw7Bs"></div>
       </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" onclick="closeExportModal()">关闭</button>
-        <button class="btn btn-primary" onclick="copyExport()">复制到剪贴板</button>
+      <div class="modal-footer" data-page-node-id="9WZtFQ98djgm9Ztlp21LJG">
+        <button class="btn btn-secondary" onclick="closeExportModal()" data-page-node-id="XuZIHxhOpOLywsCma9X7jy">关闭</button>
+        <button class="btn btn-primary" onclick="copyExport()" data-page-node-id="1eYT4FZ6jPqKlaOXIhPiiQ">复制到剪贴板</button>
       </div>
     </div>
   </div>
@@ -2628,21 +2628,29 @@
     }
 
     function dcAddCat() {
-      var key = prompt('请输入新分类的英文标识（如 game、news），用于内部识别：', '');
-      if (key === null) return;
-      key = key.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
-      if (!key) { alert('标识不能为空，只允许英文、数字、横杠、下划线'); return; }
-      if (dcAllData.hasOwnProperty(key)) { alert('分类「' + key + '」已存在'); return; }
-      var label = prompt('请输入新分类的显示名称（如 🎮 游戏）：', '');
+      // 一步到位：直接输入分类名称（支持中文），内部自动生成英文标识 key
+      var label = prompt('请输入新分类名称（支持中文，如 游戏 / 影视 / 工具）：', '');
       if (label === null) return;
       label = label.trim();
-      if (!label) label = key;
+      if (!label) { alert('分类名称不能为空'); return; }
+      var key = dcGenCatKey(label);
       dcAllData[key] = [];       // 空卡片数组
       dcCategoryLabels[key] = label;
       dcCurrentCat = key;
       dcRenderTabs();
       dcCurrentCards = [];
       dcRenderList();
+    }
+
+    // 根据名称生成英文内部标识 key：保留名称中的字母数字，纯中文则回退为 cat_序号，避免与已有 key 冲突
+    function dcGenCatKey(name) {
+      var base = (name || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+      if (!base) base = 'cat';
+      var key = base, i = 2;
+      while (dcAllData.hasOwnProperty(key) || dcCategoryLabels.hasOwnProperty(key)) {
+        key = base + (i++);
+      }
+      return key;
     }
 
     function dcSelectCat(btn, cat) {
