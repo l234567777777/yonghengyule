@@ -1,0 +1,31 @@
+# 依赖
+node_modules/
+
+# 构建产物（多份历史构建目录，均不入库）
+dist/
+dist-prod/
+dist-prod-build/
+dist_old/
+
+# wrangler 本地状态
+.wrangler/
+
+# 临时备份（.git 损坏修复时产生，不入库）
+.git.bak/
+
+# WorkBuddy 项目数据
+.workbuddy/
+
+# 本地临时验证 / 预览 / 日志
+.preview.log
+.verify-*.cjs
+.debug-*.cjs
+.online-*.cjs
+.shot-*.png
+.trash-*/
+*.log
+Thumbs.db
+.DS_Store
+
+# 显卡驱动产生的垃圾日志目录
+NVIDIA Corporation/

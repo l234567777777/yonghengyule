@@ -1,0 +1,2946 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="SfDHEEeot886gAGHCyFDXs">
+<head data-page-node-id="dQ7fqt0nSXk5rAkZgsaQaE">
+  <meta charset="UTF-8" data-page-node-id="J73PvNJbhYECFBZDdCRUg1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="dSsH9jMdGSq293tn7fFxqM">
+  <title>资源导航管理后台</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0d1117;
+      color: #c9d1d9;
+      min-height: 100vh;
+    }
+
+    /* 登录页 */
+    .login-page {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .login-box {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 16px;
+      padding: 40px;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    .login-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: #f0f6fc;
+      margin-bottom: 8px;
+    }
+
+    .login-subtitle {
+      font-size: 14px;
+      color: #6e7681;
+      margin-bottom: 30px;
+    }
+
+    .login-input {
+      width: 100%;
+      padding: 12px 16px;
+      background: #21262d;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      color: #f0f6fc;
+      font-size: 16px;
+      margin-bottom: 16px;
+      outline: none;
+    }
+
+    .login-input:focus {
+      border-color: #3b82f6;
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 12px;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .login-btn:hover {
+      opacity: 0.9;
+    }
+
+    .login-error {
+      color: #f85149;
+      font-size: 14px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    /* 管理页 */
+    .admin-page {
+      display: none;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      padding-top: 20px;
+      border-bottom: 1px solid #30363d;
+      /* 滚动时顶栏吸顶，长表格下仍可快速操作 */
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #0d1117;
+    }
+
+    .header-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: #f0f6fc;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.2s;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid #30363d;
+      background: #21262d;
+      color: #c9d1d9;
+      transition: background 0.2s;
+    }
+
+    .btn-sm:hover {
+      background: #30363d;
+    }
+
+    .btn-primary {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .btn-success {
+      background: #238636;
+      color: white;
+    }
+
+    .btn-warning {
+      background: #9e6a03;
+      color: white;
+    }
+
+    .btn-danger {
+      background: #da3633;
+      color: white;
+    }
+
+    .btn-secondary {
+      background: #21262d;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+    }
+
+    /* 统计卡片 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: #3b82f6;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: #6e7681;
+      margin-top: 4px;
+    }
+
+    /* 资源表格 */
+    .resource-section {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 30px;
+      max-width: 100%;
+      width: 100%;
+    }
+
+    .section-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid #30363d;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #f0f6fc;
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #8b949e;
+      border-bottom: 1px solid #30363d;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 16px 20px;
+      font-size: 14px;
+      border-bottom: 1px solid #21262d;
+      vertical-align: top;
+    }
+
+    tr:hover {
+      background: rgba(59, 130, 246, 0.05);
+    }
+
+    .resource-title {
+      font-weight: 500;
+      color: #f0f6fc;
+      margin-bottom: 4px;
+    }
+
+    .resource-desc {
+      font-size: 12px;
+      color: #6e7681;
+      max-width: 300px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: rgba(59, 130, 246, 0.1);
+      color: #3b82f6;
+      font-size: 12px;
+      border-radius: 4px;
+      margin-right: 4px;
+      margin-bottom: 4px;
+    }
+
+    .badge-hot {
+      display: inline-block;
+      padding: 2px 6px;
+      background: linear-gradient(135deg, #da3633, #f85149);
+      color: white;
+      font-size: 11px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    /* 模态框 */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 700px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid #30363d;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #f0f6fc;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: #6e7681;
+      font-size: 24px;
+      cursor: pointer;
+      padding: 0;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+
+    .modal-close:hover {
+      background: #21262d;
+      color: #f0f6fc;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #c9d1d9;
+      margin-bottom: 6px;
+    }
+
+    .form-input,
+    .form-textarea,
+    .form-select {
+      width: 100%;
+      padding: 10px 12px;
+      background: #21262d;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      color: #f0f6fc;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus,
+    .form-select:focus {
+      border-color: #3b82f6;
+    }
+
+    .form-textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #3b82f6;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 16px 20px;
+      border-top: 1px solid #30363d;
+    }
+
+    /* 网盘输入组 */
+    .pan-group {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .pan-group-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: #f0f6fc;
+      margin-bottom: 12px;
+    }
+
+    .pan-group-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 12px;
+    }
+
+    /* 导出代码块 */
+    .code-block {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 16px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      color: #c9d1d9;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    /* 空状态 */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .empty-text {
+      font-size: 16px;
+      color: #6e7681;
+    }
+
+    /* 响应式 */
+    @media (max-width: 768px) {
+      .form-row, .pan-group-row {
+        grid-template-columns: 1fr;
+      }
+
+      .header {
+        flex-direction: column;
+        gap: 16px;
+        align-items: flex-start;
+      }
+
+      .header-actions {
+        width: 100%;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        flex: 1;
+        min-width: 120px;
+      }
+
+      th, td {
+        padding: 12px 16px;
+      }
+
+      .resource-desc {
+        max-width: 200px;
+      }
+    }
+
+    /* 手机端精细适配 */
+    @media (max-width: 480px) {
+      .admin-page { padding: 12px; }
+      .header { flex-direction: column; gap: 12px; align-items: stretch; }
+      .header-actions { width: 100%; }
+      .header-actions .btn { flex: 1 1 100%; }
+      .stat-value { font-size: 26px; }
+      .section-header-bar { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .movie-search-bar { flex-direction: column; }
+      .movie-search-bar select, .movie-search-bar .btn { width: 100%; }
+    }
+
+    /* API 配置提示 */
+    .api-config-hint {
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #8b949e;
+    }
+
+    .api-config-hint a {
+      color: #3b82f6;
+      text-decoration: none;
+    }
+
+    .api-config-hint a:hover {
+      text-decoration: underline;
+    }
+    /* 影视资源 */
+    .tab-nav { display: flex; gap: 0; margin-bottom: 30px; border-bottom: 1px solid #30363d; }
+    .tab-nav button { padding: 12px 24px; background: none; border: none; color: #6e7681; cursor: pointer; font-size: 15px; font-weight: 500; position: relative; transition: color 0.2s; }
+    .tab-nav button.active { color: #f59e0b; }
+    .tab-nav button.active::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: #f59e0b; }
+    .tab-nav button:hover { color: #c9d1d9; }
+    .movie-section { display: none; }
+    .movie-section.active { display: block; }
+    .resource-section.movie-section { display: none; }
+    .resource-section.movie-section.active { display: block; }
+    .movie-search-bar { display: flex; gap: 12px; margin-bottom: 20px; }
+    .movie-search-bar input { flex: 1; padding: 10px 16px; background: #21262d; border: 1px solid #30363d; border-radius: 8px; color: #f0f6fc; font-size: 15px; outline: none; }
+    .movie-search-bar input:focus { border-color: #f59e0b; }
+    .movie-search-bar select { padding: 10px 16px; background: #21262d; border: 1px solid #30363d; border-radius: 8px; color: #c9d1d9; font-size: 15px; outline: none; }
+    .movie-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
+    .movie-card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; overflow: hidden; cursor: pointer; transition: border-color 0.2s, transform 0.2s; }
+    .movie-card:hover { border-color: #f59e0b; transform: translateY(-2px); }
+    .movie-card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; background: #21262d; display: block; }
+    .movie-card .movie-info { padding: 10px; }
+    .movie-card .movie-title { font-size: 13px; font-weight: 500; color: #f0f6fc; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .movie-card .movie-meta { font-size: 11px; color: #6e7681; margin-top: 4px; }
+    .movie-card .movie-pan { display: flex; align-items: center; gap: 4px; font-size: 11px; color: #3b82f6; margin-top: 6px; }
+    .movie-detail-preview { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 20px; margin-top: 16px; display: none; }
+    .movie-detail-preview .preview-flex { display: flex; gap: 20px; }
+    .movie-detail-preview img { width: 150px; border-radius: 8px; flex-shrink: 0; }
+    .movie-detail-preview .preview-info { flex: 1; }
+    .movie-detail-preview .preview-info h3 { margin: 0 0 8px; color: #f0f6fc; }
+    .movie-detail-preview .preview-info p { margin: 4px 0; font-size: 13px; color: #8b949e; line-height: 1.5; }
+    .trending-card { display: flex; align-items: center; gap: 10px; background: #21262d; border: 1px solid #30363d; border-radius: 8px; padding: 8px; cursor: pointer; transition: all .15s; }
+    .trending-card:hover { border-color: #f59e0b; }
+    .trending-card.checked { border-color: #3b82f6; background: #1a2233; }
+    .trending-card img { width: 60px; height: 90px; object-fit: cover; border-radius: 4px; background: #0d1117; }
+    .trending-card .trending-info { flex: 1; min-width: 0; }
+    .trending-card .trending-title { font-size: 13px; font-weight: 500; color: #f0f6fc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .trending-card .trending-meta { font-size: 11px; color: #6e7681; margin-top: 2px; }
+    .trending-card .trending-check { width: 18px; height: 18px; accent-color: #3b82f6; cursor: pointer; flex-shrink: 0; }
+
+    /* ====== 默认卡片管理 - 分类标签横排（优化版） ====== */
+    .dc-toolbar { display: flex; flex-direction: column; gap: 20px; margin-bottom: 28px; }
+    .dc-cat-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; width: 100%; }
+    .dc-cat-label { font-size: 13px; color: #6e7681; font-weight: 600; white-space: nowrap; letter-spacing: 0.5px; text-transform: uppercase; flex-shrink: 0; }
+    .dc-cat-tabs { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; min-width: 0; }
+    .dc-cat-tab { cursor: pointer; font-size: 13px; color: #8b949e; padding: 8px 18px; background: #161b22; border: 1px solid #30363d; border-radius: 10px; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); font-weight: 500; letter-spacing: 0.2px; }
+    .dc-cat-tab:hover { color: #f0f6fc; background: #21262d; border-color: #484f58; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+    .dc-cat-tab.active { color: #fff; background: linear-gradient(135deg, #1e3a5f, #1a2744); border-color: rgba(59,130,246,0.6); box-shadow: 0 2px 12px rgba(59,130,246,0.25), inset 0 1px 0 rgba(255,255,255,0.05); font-weight: 600; }
+    .dc-cat-tab { position: relative; }
+    .dc-cat-tab:active { cursor: context-menu; }
+    .dc-cat-add-btn { font-size: 13px; color: #8b949e; padding: 8px 14px; background: transparent; border: 1px dashed #30363d; border-radius: 10px; cursor: pointer; transition: all 0.25s; white-space: nowrap; font-weight: 500; letter-spacing: 0.2px; }
+    .dc-cat-add-btn:hover { color: #58a6ff; border-color: #58a6ff; background: rgba(88,166,255,0.08); }
+    /* 分类标签右键菜单 */
+    .dc-cat-menu { position: fixed; z-index: 9999; min-width: 140px; background: #161b22; border: 1px solid #30363d; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); padding: 4px; display: none; }
+    .dc-cat-menu.open { display: block; }
+    .dc-cat-menu-item { display: block; width: 100%; text-align: left; background: none; border: none; color: #c9d1d9; font-size: 13px; padding: 8px 12px; border-radius: 6px; cursor: pointer; transition: background 0.15s; }
+    .dc-cat-menu-item:hover { background: #21262d; color: #fff; }
+    .dc-cat-menu-item.danger:hover { background: rgba(248,81,73,0.18); color: #f85149; }
+    .dc-toolbar-actions { display: flex; gap: 12px; align-items: center; }
+
+    /* ====== 默认卡片管理 - 网格布局（优化版） ====== */
+    .dc-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; width: 100%; min-width: 0; overflow: hidden; }
+    .dc-grid > * { min-width: 0; overflow: hidden; }
+    .dc-card { background: linear-gradient(145deg, #161b22, #1c2129); border: 1px solid #30363d; border-radius: 14px; padding: 22px 14px; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); text-align: center; position: relative; user-select: none; overflow: hidden; min-width: 0; }
+    .dc-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, rgba(59,130,246,0.3), transparent); opacity: 0; transition: opacity 0.3s; }
+    .dc-card:hover { background: linear-gradient(145deg, #1c2330, #222936); border-color: #484f58; transform: translateY(-4px) scale(1.02); box-shadow: 0 12px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(59,130,246,0.15); }
+    .dc-card:hover::before { opacity: 1; }
+    .dc-card.editing { background: linear-gradient(145deg, #1a2332, #1c2940); border-color: rgba(59,130,246,0.6); box-shadow: 0 0 0 2px rgba(59,130,246,0.2), 0 8px 24px rgba(59,130,246,0.15); }
+    .dc-card.dragging { opacity: 0.35; transform: scale(0.95); }
+    .dc-card.drag-over { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.35), 0 8px 24px rgba(59,130,246,0.2); background: linear-gradient(145deg, #1a2740, #1c2d48); }
+    .dc-card-inner { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .dc-card-icon { width: 48px; height: 48px; font-size: 26px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(139,92,246,0.08)); border-radius: 14px; transition: all 0.3s; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+    .dc-card:hover .dc-card-icon { transform: scale(1.1) rotate(-3deg); box-shadow: 0 4px 16px rgba(59,130,246,0.2); background: linear-gradient(135deg, rgba(59,130,246,0.25), rgba(139,92,246,0.15)); }
+    .dc-card-name { font-size: 13px; color: #e6edf3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; font-weight: 500; letter-spacing: 0.3px; line-height: 1.4; }
+    .dc-edit-panel { display: flex; flex-direction: column; gap: 8px; }
+    .dc-edit-input { padding: 8px 10px; border-radius: 8px; border: 1px solid #30363d; background: #0d1117; color: #f0f6fc; font-size: 13px; outline: none; width: 100%; transition: all 0.2s; }
+    .dc-edit-input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+    .dc-edit-actions { display: flex; gap: 6px; justify-content: center; margin-top: 4px; }
+    .dc-edit-btn { padding: 6px 14px; border: none; border-radius: 8px; font-size: 12px; cursor: pointer; font-weight: 600; transition: all 0.2s; }
+    .dc-edit-btn:hover { transform: translateY(-1px); }
+    .dc-save-btn { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; box-shadow: 0 2px 8px rgba(37,99,235,0.3); }
+    .dc-save-btn:hover { box-shadow: 0 4px 12px rgba(37,99,235,0.4); }
+    .dc-del-btn { background: rgba(218,54,51,0.15); color: #f85149; border: 1px solid rgba(218,54,51,0.3); }
+    .dc-del-btn:hover { background: rgba(218,54,51,0.25); }
+    .dc-cancel-btn { background: #21262d; color: #8b949e; border: 1px solid #30363d; }
+    .dc-cancel-btn:hover { background: #30363d; color: #c9d1d9; }
+    .dc-add-card { background: linear-gradient(145deg, #161b22, #1a1f28); border: 2px dashed #383f4a; border-radius: 14px; padding: 22px 14px; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #6e7681; }
+    .dc-add-card:hover { background: linear-gradient(145deg, #1c2330, #202836); border-color: #484f58; border-style: solid; color: #a8b2c1; transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+    .dc-add-card .dc-add-icon { width: 48px; height: 48px; font-size: 24px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(139,92,246,0.06)); border-radius: 14px; transition: all 0.3s; }
+    .dc-add-card:hover .dc-add-icon { transform: scale(1.1); background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(139,92,246,0.12)); }
+
+    /* 响应式断点优化 */
+    @media (max-width: 1400px) { .dc-grid { gap: 14px; } }
+    @media (max-width: 1200px) { .dc-grid { grid-template-columns: repeat(5, 1fr); gap: 12px; } .dc-card { padding: 18px 10px; } }
+    @media (max-width: 900px) { .dc-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; } .dc-card { padding: 16px 8px; } }
+    @media (max-width: 700px) { .dc-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; } .dc-card { padding: 14px 6px; border-radius: 10px; } .dc-card-icon { width: 36px; height: 36px; font-size: 18px; border-radius: 10px; } .dc-card-name { font-size: 11px; } .dc-cat-tab { padding: 6px 12px; font-size: 12px; } }
+    @media (max-width: 450px) { .dc-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    /* ====== UI 优化增强（追加） ====== */
+    /* 资源表格：长列表内部滚动 + 吸顶表头，1100+ 行不再撑爆页面 */
+    .table-container { max-height: 70vh; overflow: auto; }
+    .table-container thead th { position: sticky; top: 0; background: #161b22; z-index: 5; }
+    .table-container tbody td:nth-child(5) { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .table-container tbody td:nth-child(1) { max-width: 340px; }
+    /* 统计卡片增强 */
+    .stat-card { background: linear-gradient(135deg, #161b22, #1a2230); transition: transform 0.2s, border-color 0.2s; }
+    .stat-card:hover { transform: translateY(-2px); border-color: #3b82f6; }
+    /* 标签导航增强 */
+    .tab-nav { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 1px solid #30363d; }
+    .tab-nav button { background: transparent; border: none; color: #8b949e; padding: 12px 20px; font-size: 15px; font-weight: 500; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; }
+    .tab-nav button:hover { color: #c9d1d9; }
+    .tab-nav button.active { color: #f0f6fc; border-bottom-color: #3b82f6; }
+    /* 空状态增强 */
+    .empty-state { padding: 60px 20px; text-align: center; color: #6e7681; }
+    .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    /* 窄屏适配 */
+    @media (max-width: 768px) {
+      .header { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .header-actions { width: 100%; }
+      .admin-page { padding: 12px; }
+      .table-container { max-height: 60vh; }
+    }
+</style>
+</head>
+<body data-page-node-id="vNWBPMgcI2U8dyECeLtf8b">
+  <!-- 登录页 -->
+  <div class="login-page" id="loginPage" data-page-node-id="Kla6vG0ZtQUzgOAeAC4TKg">
+    <div class="login-box" data-page-node-id="ZNstbmv2nASbfNn2ddPFrE">
+      <h1 class="login-title" data-page-node-id="0cRltBuGg9kjIxiusQipxC">资源导航管理后台</h1>
+      <p class="login-subtitle" data-page-node-id="2Y8X6wBGJoPRjWA0goNGRl">请输入密码继续</p>
+      <input type="password" class="login-input" id="passwordInput" placeholder="密码" onkeypress="if(event.key==='Enter')login()" data-page-node-id="A5qvKGHVRUkJMF7vM2gljz">
+      <button class="login-btn" onclick="login()" data-page-node-id="rEG9tsU73dG3FBIhR5xp2D">进入管理后台</button>
+      <p class="login-error" id="loginError" data-page-node-id="0osszSUFvxFa8BIEXWvLVH">密码错误</p>
+    </div>
+  </div>
+
+  <!-- 管理页 -->
+  <div class="admin-page" id="adminPage" data-page-node-id="IxobVxNQXPuthwAEtpDUal">
+    <div class="header" data-page-node-id="TnZruycxaPokEvLcfefHN0">
+      <h1 class="header-title" data-page-node-id="8488HZJhl6s8VU05yFXGBu">永恒资源导航管理后台</h1>
+      <div class="header-actions" data-page-node-id="2vaHhztdgrAETRAH4rdSmW">
+        <button class="btn btn-success" onclick="exportData()" data-page-node-id="2nDLWXyhnUE753ICMoT5Ug">导出 JSON</button>
+        <button class="btn btn-warning" onclick="importData()" data-page-node-id="3ycwP0IshemtGYvmHE8mG7">导入 JSON</button>
+        <button id="btnLoadResources" class="btn btn-secondary" style="margin-right:8px;background:#238636" onclick="loadAllResourcesFromApi()" data-page-node-id="yWINAxYFWIxZJY8srnMmv1">加载云端数据</button>
+        <button class="btn btn-secondary" onclick="openPasswordModal()" data-page-node-id="Vv5V2dk3SUi9H29jGUt7uZ">修改密码</button>
+        <button class="btn btn-secondary" onclick="openApiConfigModal()" data-page-node-id="F10iQRP5mc1SuYWDQbG19t">API 配置</button>
+        <button class="btn btn-secondary" onclick="logout()" data-page-node-id="j5jzCtOyqY9EW8KJtQlujA">退出</button>
+      </div>
+    </div>
+    <div class="tab-nav" data-page-node-id="NaRhXQjU97AO9QMmmR6k9F">
+      <button class="active" onclick="switchTab('resources')" data-page-node-id="3cfj0nblitYsSyx3e9EOYj">📦 资源管理</button>
+      <button onclick="switchTab('movies')" data-page-node-id="qTCb4kWGBT5gTiFFWJZo0E">🎬 影视资源</button>
+      <button onclick="switchTab('defaultcards')" data-page-node-id="lRml5es8PMkRjQGllnpSe2">🃏 默认卡片</button>
+    </div>
+
+    <div class="stats-grid" id="statsGrid" data-page-node-id="0wqZewXlfeLOQ4WLLz3Szw">
+      <div class="stat-card" data-page-node-id="G9bqBHT4z8hF3FOlxzOtPV">
+        <div class="stat-value" id="statTotal" data-page-node-id="mBsDUECAEIWDGbhEsAAasR">0</div>
+        <div class="stat-label" data-page-node-id="HAhJwDMZayjnXrPU5eIDWl">资源总数</div>
+      </div>
+      <div class="stat-card" data-page-node-id="Y2NOvFl7LWnANOJLBXEeb2">
+        <div class="stat-value" id="statHot" data-page-node-id="4CwlBEh39NXxhmm61uVAJ1">0</div>
+        <div class="stat-label" data-page-node-id="UDQXw4tpaVv7hVk3IAEukI">热门资源</div>
+      </div>
+      <div class="stat-card" data-page-node-id="kStfisNBIJFEcQl2eQwuMV">
+        <div class="stat-value" id="statCategories" data-page-node-id="XXBUAmGrFPVhMrwt9ns1sD">0</div>
+        <div class="stat-label" data-page-node-id="6MgnW1fURiH110FtyC2k2W">分类数量</div>
+      </div>
+    </div>
+
+    <!-- 资源列表 -->
+    <div class="resource-section" id="resourceSection" data-page-node-id="o1pdyumG9YJsFXoDjnuUrl">
+      <div class="section-header-bar" data-page-node-id="wbymEcXBq1KJB7aLzEnBEp">
+        <h2 class="section-title" data-page-node-id="vb6o0sqyL0IT2wA0BsqBQy">资源列表</h2>
+        <button id="btnAddResource" class="btn btn-primary" onclick="openModal()" style="font-size:13px;padding:8px 18px" data-page-node-id="xRhBos0oP4DbfCqA7sfJBu">+ 添加资源</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImport(event)" data-page-node-id="EnG57XSdYoiFtW7sG6ihRm">
+      </div>
+      <div class="table-container" data-page-node-id="LzOLCK0BqV30BdhFb0WWUz">
+        <table data-page-node-id="rbNDS10dYX13mfkVK4thp2">
+          <thead data-page-node-id="khYkxWMEypMDlE9q9RowLg">
+            <tr data-page-node-id="VQ44ZmuRVGEKwt3YneLs7M">
+              <th data-page-node-id="I9wBHxLllyYMwOQyFGpKa9">资源信息</th>
+              <th data-page-node-id="34DryOqyDbV5pIhOSbuSiW">分类</th>
+              <th data-page-node-id="4Or5Gm7tya2Ubt5nhXDBDA">子分类</th>
+              <th data-page-node-id="9ru6FEK0UDFKy09tTgu26j">标签</th>
+              <th data-page-node-id="YYpqtxKIgmtxeqsThefjUv">链接</th>
+              <th data-page-node-id="UNPInboA4jp3KqkBCbFU6D">状态</th>
+              <th data-page-node-id="p7CMCg6CuXI130wzuBG8gk">操作</th>
+            </tr>
+          </thead>
+          <tbody id="resourceTable" data-page-node-id="taKyLyd7lb8e0txfSPBNpw">
+            <!-- 动态生成 -->
+          </tbody>
+        </table>
+        <div class="empty-state" id="emptyState" style="display:none" data-page-node-id="cv7rWGZEqBMNWVRtFFHfKJ">
+          <div class="empty-icon" data-page-node-id="sCG0G4buFa4ilLYSTQgFl2">📦</div>
+          <div class="empty-text" data-page-node-id="rbjWW6WUGhxg9P2Wyo4e2B">暂无资源,点击"添加资源"开始</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 影视资源管理 -->
+    <div class="resource-section movie-section" id="movieSection" data-page-node-id="tKEd0g0o5OMZ4TWc2UXucx">
+      <div class="section-header-bar" data-page-node-id="gTdj028XijAALA4eHfeoAB">
+        <h2 class="section-title" data-page-node-id="F1VYFB9LMDbWoGIMWIx0FV">影视资源库</h2>
+      </div>
+      <div class="movie-search-bar" data-page-node-id="QAVnKrD1UZ2jE643G1XENJ">
+        <input type="text" id="movieSearchInput" placeholder="输入影视名称，如：流浪地球、甄嬛传..." onkeydown="if(event.key==='Enter')searchMovie()" data-page-node-id="FHgzRl2Hcr1pBvOGrpdjxa">
+        <select id="movieSearchType" data-page-node-id="pFjtFYw3aFyeUBB67MLeab">
+          <option value="movie" data-page-node-id="nEcUlmKznxT7U8XefJOQj7">电影</option>
+          <option value="tv" data-page-node-id="zzT6iRCLbabR9psmI6b4gS">电视剧</option>
+        </select>
+        <button class="btn btn-primary" onclick="searchMovie()" data-page-node-id="59uG9z3FLu0A5zVSTfyGbN">🔍 搜索 TMDB</button>
+        <button class="btn btn-warning" onclick="loadTrending()" data-page-node-id="hfhsCgIGr2WdmjlIOVMfeG">🔥 热门排行</button>
+      </div>
+      <!-- 热门影视列表（勾选批量导入） -->
+      <div id="trendingPanel" style="display:none;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin-bottom:16px" data-page-node-id="KcxNBMZiM0GxH5u6PpBs5U">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px" data-page-node-id="AD7RBbMISk59NKSfmG9pX6">
+          <span style="font-weight:600" data-page-node-id="lAJzOWeXQL2Kr70l4KRchd">🔥 TMDB 本周热门（第<span id="trendingPage" data-page-node-id="Z3rUZT5Wwu4ZFU1SEbpO3h">1</span>页）</span>
+          <div style="display:flex;gap:8px" data-page-node-id="H7Wz06V4AGHloR6otH4Uxh">
+            <button class="btn btn-sm" onclick="toggleAllTrending(true)" data-page-node-id="A8IrtjCYQTgbRmTkkn6pok">全选</button>
+            <button class="btn btn-sm" onclick="toggleAllTrending(false)" data-page-node-id="QsVXNBCrplWlAUmjEE7GPN">取消全选</button>
+            <button class="btn btn-primary btn-sm" onclick="bulkImportTrending()" data-page-node-id="zDPIUDPQYCcgTntFKnwmpJ">📥 批量导入选中</button>
+            <button class="btn btn-sm" onclick="document.getElementById('trendingPanel').style.display='none'" data-page-node-id="VMeUXuUvDf71wsK7KnwkPY">✕ 关闭</button>
+          </div>
+        </div>
+        <div id="trendingPagination" style="display:flex;gap:4px;margin-bottom:12px" data-page-node-id="xahAYUqEID8if9CwPfNCT5">
+          <button class="btn btn-sm" onclick="loadTrending(1)" data-page-node-id="9vqGrA7TjfWkpDGDSEBsDp">上一页</button>
+          <button class="btn btn-sm" onclick="loadTrending(2)" data-page-node-id="m1sH6Nmo1U8CcDwsiWGa58">下一页</button>
+        </div>
+        <div class="trending-grid" id="trendingGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;max-height:500px;overflow-y:auto" data-page-node-id="xBt10BkdX9TytdMpUdcBlR"></div>
+        <div id="bulkImportStatus" style="margin-top:12px;display:none;color:#6e7681;font-size:13px" data-page-node-id="d6ZFuN032Kd8HHjoNdJxSh"></div>
+      </div>
+      <div id="movieSearchStatus" style="color:#6e7681;font-size:13px;margin-bottom:12px;display:none" data-page-node-id="gaxNZcOaI71MPXHzZ24Tbk"></div>
+      <div class="movie-grid" id="movieGrid" data-page-node-id="vQBga5E7eZiijeuW9IG6cD">
+        <div class="empty-state" data-page-node-id="yhR0KOPpr9nAljRLqW2M3f">
+          <div class="empty-icon" data-page-node-id="VUXpR7qsroO0EQvVNFLIDU">🎬</div>
+          <div class="empty-text" data-page-node-id="FM0XFCj4sEjJGkEpbHvFRz">搜索影视名称，从 TMDB 获取封面和详情</div>
+        </div>
+      </div>
+      <div class="movie-detail-preview" id="movieDetailPreview" data-page-node-id="2AAAsaYKogvQJJBdjOiSjd">
+        <div class="preview-flex" data-page-node-id="hrOiSHwoq7lnbSmckhehIC">
+          <img id="moviePreviewPoster" src="" alt="" style="width:150px;border-radius:8px;" data-page-node-id="7DFmQBzxL7xhoheQ2fbotU">
+          <div class="preview-info" data-page-node-id="9rB555G23CONln5yciGufM">
+            <h3 id="moviePreviewTitle" data-page-node-id="BF99F70ujpbDnPRymSxAzO"></h3>
+            <p data-page-node-id="P2oXL8ZrwBnWMdI6JsohLP">🎬 导演：<span id="moviePreviewDirector" data-page-node-id="tgHeEcs0WKbctB889RREsK"></span></p>
+            <p data-page-node-id="7QIln3yQxMPTur10bAc0Li">👥 主演：<span id="moviePreviewCast" data-page-node-id="paPVZ44bPfayhbbClQ0mqU"></span></p>
+            <p data-page-node-id="56GvZJqiMFANtAosfRs6nw">📅 年份：<span id="moviePreviewYear" data-page-node-id="yBwb4yaFfGBFp0DhqroZEb"></span> | ⭐ <span id="moviePreviewRating" data-page-node-id="NnfIrSjtMcTa5OPnu7PV7L"></span> | 🏷 <span id="moviePreviewGenres" data-page-node-id="Wt7jTk7kc6jafhgJns1xvC"></span></p>
+            <p style="margin-top:8px" id="moviePreviewOverview" data-page-node-id="CO5bVWPV0RqCe2Z1iaX2ia"></p>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap" id="moviePanLinks" data-page-node-id="C85pLjZZstkgsDZlbn2HYv">
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap" data-page-node-id="HFNbA8MUvhMFWip3uLykF1">
+              <select class="form-select" id="movieAddPanType" style="width:auto;" data-page-node-id="7Dri0fCHyCRYwyfZMQyaaH">
+                <option value="baidu" data-page-node-id="S9VNbQrPIrgjqUuP5pVgq6">百度网盘</option>
+                <option value="lanzou" data-page-node-id="FxyK4brcQ0GuanFqC4Pdaa">蓝奏云</option>
+                <option value="123pan" data-page-node-id="iviOWL3xV0XGZ7wpL3AbIS">123网盘</option>
+                <option value="aliyun" data-page-node-id="NWfAqV1KBJCCwNDJx0dKRa">移动云盘</option>
+                <option value="quark" data-page-node-id="Dkti9ocHEy9Py6zjrRYHMk">夸克网盘</option>
+                <option value="xunlei" data-page-node-id="IL0uVigrxuQDGb6zqP7IKg">迅雷云盘</option>
+              </select>
+              <input type="text" class="form-input" id="movieAddPanLink" placeholder="网盘链接" style="width:220px;" data-page-node-id="PIX77FZArbSVbznerxcHPg">
+              <input type="text" class="form-input" id="movieAddPanCode" placeholder="提取码" style="width:80px;" data-page-node-id="lUZyZLosScT386HpKBCmbA">
+              <button class="btn btn-sm btn-primary" onclick="addMoviePanLink()" data-page-node-id="dEnyGxmj1B9mtjhY5R4bK6">+ 添加网盘</button>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:8px" data-page-node-id="Zheqy3por7tt1uV08sWWEJ">
+              <button class="btn btn-success" onclick="importMovie()" data-page-node-id="fdAA4atoexbOYkRbVEKbFX">✅ 导入到影视库</button>
+              <button class="btn btn-secondary" onclick="document.getElementById('movieDetailPreview').style.display='none';" data-page-node-id="uZSj0l8UJ0MQkejoW6iC2S">取消</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 已入库影视列表 -->
+      <div style="margin-top:40px" data-page-node-id="QFjBFFICuVh9zjmWylct5D">
+        <div class="section-header-bar" data-page-node-id="cEz8LUuif0cCiLvCmGLMry">
+          <h2 class="section-title" data-page-node-id="VmEgCb8NCpH7fCbEPHCtnq">已入库影视</h2>
+          <button class="btn btn-warning" onclick="autoMatchAllPan()" data-page-node-id="BpRO7Q9tcqL0raH1sanFwj">🔍 一键补全网盘</button>
+        </div>
+        <div id="autoMatchStatus" style="display:none;color:#6e7681;font-size:13px;margin:8px 0" data-page-node-id="0j04QxE2c1L9DjD37Ax9CI"></div>
+        <div class="movie-grid" id="movieImportedGrid" data-page-node-id="zjBT0Rae3g8rCfJCzXI21n"></div>
+      </div>
+    </div>
+
+  <!-- 默认卡片管理 -->
+  <div class="resource-section" id="defaultCardsSection" style="display:none" data-page-node-id="BrgLGfNpwGAS5x5AvtO0CA">
+    <div class="section-header-bar" data-page-node-id="UiYxbD94gVP9yKT7NVVAhI">
+      <h2 class="section-title" data-page-node-id="r8Jy7QVm2gEgiwszF1OXHR">📌 默认卡片管理</h2>
+      <div class="dc-toolbar-actions" data-page-node-id="izoj4tNIlQmFYLiD9KBwC0">
+        <button class="btn btn-primary" onclick="dcAddCard()" data-page-node-id="whcx4QcERNPAibcCDEzNhE">+ 添加卡片</button>
+        <button class="btn btn-success" id="dcSaveBtn" onclick="dcSaveAll()" data-page-node-id="QetYuOYuSuKiTjetjoZvV9">保存到后端</button>
+      </div>
+    </div>
+    <div class="dc-cat-bar" data-page-node-id="OwVWWSzitSu9d1MPIAKpT9">
+      <span class="dc-cat-label" data-page-node-id="mpeNIetSyRBBB37jyQZYB4">📂 分类</span>
+        <div class="dc-cat-tabs" id="dcCatTabs" data-page-node-id="2Bqrqitc7kimmrnRZXrylC">
+          <!-- 动态渲染分类标签 -->
+        </div>
+        <button class="dc-cat-add-btn" onclick="dcAddCat()" title="新增分类" data-page-node-id="TWbCtDVW9AIEGp6UF3RgrA">+ 新增</button>
+      </div>
+      <!-- 分类标签右键菜单 -->
+      <div class="dc-cat-menu" id="dcCatMenu" data-page-node-id="pT9cURoviWNENLnHbSE48K">
+        <button class="dc-cat-menu-item" onclick="dcCatMenuEdit()" data-page-node-id="NkHEMoCPP0gNvSfLMbACVW">✏️ 修改名称</button>
+        <button class="dc-cat-menu-item danger" onclick="dcCatMenuDelete()" data-page-node-id="2IqUUhJxEyWWMEFpJNivRA">🗑️ 删除分类</button>
+      </div>
+      <div id="dcLoading" style="text-align:center;padding:50px 20px;color:#8b949e;font-size:14px" data-page-node-id="jLxf2c6iqKOhxiKgI4KYsy"><div style="display:inline-flex;align-items:center;gap:10px" data-page-node-id="HXAH8n5IDzMIfZgVqwK2jM"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite" data-page-node-id="A1cU2te6L2lb0A5el6R5uE"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" data-page-node-id="xsyOYe3SsE2jMSLVrneMmT"/></svg>正在加载卡片数据...</div></div>
+      <div id="dcEmpty" style="display:none;text-align:center;padding:50px 20px;color:#6e7681;font-size:14px" data-page-node-id="bfiqCcQ5kYxBjv3Ipgox1n">📭 暂无卡片，点击右上角"+ 添加卡片"开始</div>
+      <div id="dcList" class="dc-grid" data-page-node-id="vfVvNrEzEs74ro43Tk0sbD"></div>
+  </div>
+
+  </div>  <!-- /admin-page -->
+
+  <!-- 添加/编辑模态框 -->
+  <div class="modal" id="resourceModal" data-page-node-id="IxiHbGSm1TLAfxQEilydSo">
+    <div class="modal-content" data-page-node-id="AiC62bx7MhYUvp9GJZNUoq">
+      <div class="modal-header" data-page-node-id="hkphicSAZF5756RByM32Zl">
+        <h3 class="modal-title" id="modalTitle" data-page-node-id="SmwxH8jwHc99fMIu7OgRHx">添加资源</h3>
+        <button class="modal-close" onclick="closeModal()" data-page-node-id="kwaZyE5oIUP2JwiMx1tH8M">&times;</button>
+      </div>
+      <div class="modal-body" data-page-node-id="47Do5C2iuBrQDbTAsRrDdF">
+        <input type="hidden" id="editId" data-page-node-id="zyssAbx8If5eKPMjkcGUoC">
+        <div class="form-group" data-page-node-id="HrfdNOlWXHuFl2oegUaeWk">
+          <label class="form-label" data-page-node-id="FVIwlIjEOwN1CWA4VLGune">资源标题 *</label>
+          <input type="text" class="form-input" id="resTitle" placeholder="输入资源标题" data-page-node-id="cgPwqj64IOqxbfBUJYDkhn">
+        </div>
+        <div class="form-group" data-page-node-id="TKUSeDcyvF6kVt1f1Qa9is">
+          <label class="form-label" data-page-node-id="GQOHOm4h831xbMu0ZZRygk">资源描述</label>
+          <textarea class="form-textarea" id="resDesc" placeholder="简短描述资源内容"></textarea>
+        </div>
+        <div class="form-row" data-page-node-id="zFnlktSsOxk2I8GEakCUub">
+          <div class="form-group" data-page-node-id="gS4kOdsJnLL0aCIokdo5jU">
+            <label class="form-label" data-page-node-id="GxaHAX4F8EY0AimFyVgNUw">主分类 *</label>
+            <select class="form-select" id="resCategory" onchange="onCategoryChange()" data-page-node-id="XDfi5v0C0EKCGmlqEEbdGI">
+              <option value="" data-page-node-id="Hf5NQCL3A2hQjLRPBPVEcw">请选择</option>
+              <option value="software" data-page-node-id="EtWeT6n7EUeE3gsIlVAMrw">软件工具</option>
+              <option value="learning" data-page-node-id="J4obNmZUc3Q5H871mlXo9B">学习资源</option>
+              <option value="tools" data-page-node-id="mEJjtPXZXa5eJASLvTDd2a">实用工具</option>
+              <option value="movie" data-page-node-id="AQd2dapXacmsmfkJPcPZED">影视资源</option>
+            </select>
+          </div>
+          <div class="form-group" data-page-node-id="bvn7sE3nJ3uivDeWpuQg3X">
+            <label class="form-label" data-page-node-id="SKAvUnhUzqqEOzVdloAuhS">子分类(软件工具必选)</label>
+            <select class="form-select" id="resSubCategory" data-page-node-id="bzPHVElkpn3bHRK77h2akK">
+              <option value="" data-page-node-id="8xjPwyF7xeitrJifkibm1G">请选择</option>
+              <option value="pc" data-page-node-id="L42ol0TWaja75DvQFdxfoH">电脑软件</option>
+              <option value="mobile" data-page-node-id="4g4N9pccynl0q4av5dWkHU">手机软件</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" data-page-node-id="hZ2zYxkXbavgUfPNBtjnzM">
+          <label class="form-label" data-page-node-id="MpXyD6jsE0H3I42yCs6iHn">标签(用逗号分隔)</label>
+          <input type="text" class="form-input" id="resTags" placeholder="播放器, 工具, PC" data-page-node-id="z069TXdThcF79AFCXA6Nqh">
+        </div>
+        <div class="form-group" data-page-node-id="u7zdkM53Vsvx1JDMa13UYC">
+          <label class="form-label" data-page-node-id="dLjiGKCkVHZUIvNwpTaAJt">资源链接</label>
+          <input type="url" class="form-input" id="resLink" placeholder="https://example.com" data-page-node-id="TrmiFA0xJVVCzuj1OzK2fm">
+        </div>
+
+        <!-- 多网盘 -->
+        <div class="form-group" data-page-node-id="6XfgJZJCbbn36jDmwq0phI">
+          <label class="form-label" data-page-node-id="3fnKHz0YIxREQSoukcsy30">网盘链接</label>
+          <div class="pan-group" data-page-node-id="vmTHFf6d3wbhFutqkwC1ta">
+            <div class="pan-group-title" data-page-node-id="XpklqqUAbHxyGsl59cvxX8">百度网盘</div>
+            <div class="pan-group-row" data-page-node-id="x7bw2DYEfJ5KaMgLHGwKC7">
+              <input type="url" class="form-input" id="pan_baidu_link" placeholder="链接" data-page-node-id="plJObAxNUHnMjraEMdmEnI">
+              <input type="text" class="form-input" id="pan_baidu_code" placeholder="提取码" data-page-node-id="5YM6ryNaDCxeFnj6qjthJD">
+            </div>
+          </div>
+          <div class="pan-group" data-page-node-id="K4RkzEBlhEGRDwtg4Qhk8x">
+            <div class="pan-group-title" data-page-node-id="cKHtFFtgiZ6oGEVqxM6RwM">蓝奏云</div>
+            <div class="pan-group-row" data-page-node-id="4kwFg2uO3DBg4Fmvp1oJzy">
+              <input type="url" class="form-input" id="pan_lanzou_link" placeholder="链接" data-page-node-id="PYCSgT1hDv2P5ND27ebAh9">
+              <input type="text" class="form-input" id="pan_lanzou_code" placeholder="提取码" data-page-node-id="AHS9vBxsGVusNfUzOtQNYB">
+            </div>
+          </div>
+          <div class="pan-group" data-page-node-id="3v1w2Q9VGemufZ0qzIid7O">
+            <div class="pan-group-title" data-page-node-id="Czs3DLMPPCzE20LQSPAeuc">123网盘</div>
+            <div class="pan-group-row" data-page-node-id="b7bPkldjmaLMUfKuPikm6q">
+              <input type="url" class="form-input" id="pan_123pan_link" placeholder="链接" data-page-node-id="dYqDFPy4DfsJuJ3H8HY8Zr">
+              <input type="text" class="form-input" id="pan_123pan_code" placeholder="提取码" data-page-node-id="9jxe7VKtdIWqsc5d6sxJ5B">
+            </div>
+          </div>
+          <div class="pan-group" data-page-node-id="9e2qXDdMGVLmcLk6vgGKuf">
+            <div class="pan-group-title" data-page-node-id="7arDODP3cHWfhWLmUQ0gFo">移动云盘</div>
+            <div class="pan-group-row" data-page-node-id="jQNr4adbh1FLpp7X67k4rb">
+              <input type="url" class="form-input" id="pan_aliyun_link" placeholder="链接" data-page-node-id="HlJpXCaOHFtDwVHSqrxQqz">
+              <input type="text" class="form-input" id="pan_aliyun_code" placeholder="提取码" data-page-node-id="fFGH45NfTg3KEMM2Q9qZN4">
+            </div>
+          </div>
+          <div class="pan-group" data-page-node-id="vltdKCHM5ICbJkIZU5yvWT">
+            <div class="pan-group-title" data-page-node-id="cDofePZwXB3spgiKlsJx8j">夸克网盘</div>
+            <div class="pan-group-row" data-page-node-id="qcQzxuioq5gEtEUMQQmaUo">
+              <input type="url" class="form-input" id="pan_quark_link" placeholder="链接" data-page-node-id="j2S7zCxUsBgO5KA4EBDida">
+              <input type="text" class="form-input" id="pan_quark_code" placeholder="提取码" data-page-node-id="vnsErhvxAkF5RDwMOqdla9">
+            </div>
+          </div>
+          <div class="pan-group" data-page-node-id="IcIdnSv5TqeJ0DwVHoMFIL">
+            <div class="pan-group-title" data-page-node-id="jKgA4tkxKbDfGiEWEeVp4k">迅雷云盘</div>
+            <div class="pan-group-row" data-page-node-id="Z0VdZTw9vEkxF8vII1bkFm">
+              <input type="url" class="form-input" id="pan_xunlei_link" placeholder="链接" data-page-node-id="AXz03afBz0n21JLcOu3q6E">
+              <input type="text" class="form-input" id="pan_xunlei_code" placeholder="提取码" data-page-node-id="9vAa5MxI12xhEfSFNNcGd8">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" data-page-node-id="YH015fYnXY5CK22yQBvjcP">
+          <label class="form-label" data-page-node-id="KIx60msc5uGzrCOE4ji45g">图标 URL</label>
+          <div style="display:flex;gap:8px;" data-page-node-id="4UEH3axgtTz38E471XZr5b">
+            <input type="url" class="form-input" id="resIcon" placeholder="https://...或点右侧按钮上传" oninput="previewIcon()" style="flex:1;" data-page-node-id="EnbMQxxBQXlkTTT9mAgGo1">
+            <button type="button" class="btn btn-sm" onclick="uploadImage('icon')" style="white-space:nowrap;" data-page-node-id="pSHidPRXGBBhBQWsKTM39Q">📁 上传</button>
+          </div>
+          <img id="iconPreview" style="display:none;width:64px;height:64px;border-radius:8px;margin-top:8px;object-fit:cover;border:1px solid #30363d;" data-page-node-id="iPeiNdMGYIyRMg72zpma2S">
+        </div>
+        <div class="form-group" data-page-node-id="6rdR8Passszth21xcc8eMt">
+          <label class="form-label" data-page-node-id="QLcCzccn8aSKalOHV9SuGq">截图/预览图 URL</label>
+          <div style="display:flex;gap:8px;" data-page-node-id="MZlZ12uBnFClpyTRBC8oWs">
+            <input type="url" class="form-input" id="resScreenshot" placeholder="https://...或点右侧按钮上传" oninput="previewScreenshot()" style="flex:1;" data-page-node-id="aoVs5c6PHSOOJbUlflny2C">
+            <button type="button" class="btn btn-sm" onclick="uploadImage('screenshot')" style="white-space:nowrap;" data-page-node-id="j2ZardC1rV9kDICvqbzzRL">📁 上传</button>
+          </div>
+          <img id="screenshotPreview" style="display:none;max-width:100%;max-height:200px;border-radius:8px;margin-top:8px;object-fit:contain;border:1px solid #30363d;" data-page-node-id="E9fwLxSjtPBbTjaUtFT0Ge">
+        </div>
+        <input type="file" id="_uploadInput" accept="image/*" style="display:none;" onchange="handleImageSelect(this)" data-page-node-id="Tg8pAoIzQaN8jN0z8uyfil">
+        <div class="form-group" data-page-node-id="L5q0DFDgfplDw9HINSz3Dn">
+          <label class="checkbox-group" data-page-node-id="SkxNWvAhMC2lzx7MEf5Rlg">
+            <input type="checkbox" id="resHot" data-page-node-id="WVR1BHZ489RKvF9PPCagI3">
+            <span data-page-node-id="PLJU56UZ47AugbxBa1Eaud">设为热门资源(首页展示)</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer" data-page-node-id="njl3xRdKY7dJIqYbqxgAMH">
+        <button class="btn btn-secondary" onclick="closeModal()" data-page-node-id="5QBktzBqGzfxmSZX4fqKCs">取消</button>
+        <button class="btn btn-primary" onclick="saveResource()" data-page-node-id="w5GEpiQPUYI79zGKx4DYtY">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 修改密码模态框 -->
+  <div class="modal" id="passwordModal" data-page-node-id="NRwRt92kcLDnoPDncD6BC3">
+    <div class="modal-content" style="max-width: 400px;" data-page-node-id="fITNM3r0yOEiwS4Kp8ITBI">
+      <div class="modal-header" data-page-node-id="32IGZfBcTclNMORqWF30Jk">
+        <h3 class="modal-title" data-page-node-id="tDgArOaaH756MdbZONVd1n">修改密码</h3>
+        <button class="modal-close" onclick="closePasswordModal()" data-page-node-id="v3AyM4JiTHXd8loFNIbf8c">&times;</button>
+      </div>
+      <div class="modal-body" data-page-node-id="BiA5XkTA0XAmSbizi9XXi0">
+        <div class="form-group" data-page-node-id="Bxf8sY0ArtDrjUxauHHmve">
+          <label class="form-label" data-page-node-id="knmgh2CwHzFlAeIVXKSGXr">当前密码</label>
+          <input type="password" class="form-input" id="oldPassword" placeholder="输入当前密码" data-page-node-id="4UN7BoUzvAY8ib0rhQztyw">
+        </div>
+        <div class="form-group" data-page-node-id="XGOrGYUpSFCiVsCuARrj7z">
+          <label class="form-label" data-page-node-id="YFbiux4wrLbsXvCF47KE8B">新密码</label>
+          <input type="password" class="form-input" id="newPassword" placeholder="输入新密码" data-page-node-id="95WBrwby8KmIYGIH9J56El">
+        </div>
+        <div class="form-group" data-page-node-id="IKnD1g6DbSexy9exzNpsLC">
+          <label class="form-label" data-page-node-id="kDITuWfImWQJmIPh3xWGNb">确认新密码</label>
+          <input type="password" class="form-input" id="confirmPassword" placeholder="再次输入新密码" data-page-node-id="cD9qtF2jihUZLTqiVnQRJU">
+        </div>
+        <p id="passwordError" style="color: #f85149; font-size: 14px; display: none;" data-page-node-id="QER6Au7exOYaAq1dF3ecAk"></p>
+        <p id="passwordSuccess" style="color: #3fb950; font-size: 14px; display: none;" data-page-node-id="5QdDDuwR17wmgw0tgDkeh6">密码修改成功!</p>
+      </div>
+      <div class="modal-footer" data-page-node-id="ArfFKD02E1ScklwBgErltH">
+        <button class="btn btn-secondary" onclick="closePasswordModal()" data-page-node-id="ICyltoQBVXJ5i3mCglgy0h">取消</button>
+        <button class="btn btn-primary" onclick="changePassword()" data-page-node-id="uELXJlG1UloC3TL0tI1FfG">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API 配置模态框 -->
+  <div class="modal" id="apiConfigModal" data-page-node-id="hGGofwlxGyCeaPFgcypjtR">
+    <div class="modal-content" style="max-width: 500px;" data-page-node-id="wzwQIp7tcbDIfJoDIyAV2C">
+      <div class="modal-header" data-page-node-id="fciEe5Bojp0rfXxzTAgI1S">
+        <h3 class="modal-title" data-page-node-id="4k6OkCI7h0cxjeUJqcDowt">API 配置</h3>
+        <button class="modal-close" onclick="closeApiConfigModal()" data-page-node-id="9miRihBFJJ4B3kbuL12LlJ">&times;</button>
+      </div>
+      <div class="modal-body" data-page-node-id="D2eT6HYfFXxBXgEud9CWaR">
+        <p style="color: #8b949e; font-size: 13px; margin-bottom: 16px; line-height: 1.6;" data-page-node-id="ybZPuls38NqO4kENCJDqzg">
+          配置 Cloudflare Worker API 地址后,管理后台的数据将同步到云端数据库,小程序端可以实时获取。<br data-page-node-id="IGJYn8XPVE4OC6pSyBgbJt"><br data-page-node-id="2PqiSNcElsVDnAcxTdD2l9">
+          需要先部署 Worker,详见 <a href="../cloudflare/README.md" target="_blank" style="color:#3b82f6;" data-page-node-id="qQ4yYRNI2fx3teZIhKR7rE">部署文档</a>。
+        </p>
+        <div class="form-group" data-page-node-id="1R97jdTBiELwOJvmFgqXZg">
+          <label class="form-label" data-page-node-id="tUExPm6AEsikqoF4bWkTIA">搜索热词（用逗号分隔）</label>
+          <textarea class="form-input" id="hotTagsInput" rows="2" style="resize:vertical;min-height:40px;" placeholder="7-Zip,Chrome,PS教程,单机游戏"></textarea>
+          <p style="color: #6e7681; font-size: 12px; margin-top: 4px;" data-page-node-id="CDCwLZKFxspShpWfu8Kxkf">
+            用<strong data-page-node-id="vLnVUF1HDYHhHvMK5rJZSo">英文逗号</strong>分隔，如：7-Zip,Chrome,电影天堂。保存后前端搜索页显示这些推荐词。
+          </p>
+        </div>
+        <div class="form-group" data-page-node-id="yGgVEDqUOJSSSwQ8zqU7GX">
+          <label class="form-label" data-page-node-id="RrCajhJuGrAn4Qv8XS6BLz">API 基础地址</label>
+          <input type="text" class="form-input" id="apiBaseUrl" placeholder="https://your-worker.your-subdomain.workers.dev" data-page-node-id="yFpn0zb82UFl2SIendtaHD">
+          <p style="color: #6e7681; font-size: 12px; margin-top: 6px;" data-page-node-id="oCndETkWGvTFgchlEhbI2d">
+            例如: https://resource-nav-api.your-subdomain.workers.dev
+          </p>
+        </div>
+        <div class="form-group" data-page-node-id="Qblv8oTiAkwCWu4h8F6XYN">
+          <label class="checkbox-group" data-page-node-id="h6hYBHXhuy3WmOnjUGSWZY">
+            <input type="checkbox" id="apiEnabled" data-page-node-id="k8Hbmn927FlzP7IkDccPJm">
+            <span data-page-node-id="fvjwIWX1AddBGQmQJDn2nN">启用 API 同步(勾选后数据读写走云端)</span>
+          </label>
+        </div>
+        <p id="apiConfigError" style="color: #f85149; font-size: 14px; display: none;" data-page-node-id="bRWF6743fUss2Gl8XwW9EM"></p>
+        <p id="apiConfigSuccess" style="color: #3fb950; font-size: 14px; display: none;" data-page-node-id="NzhQXpVQjIvhfZH11yXIGC">配置已保存!</p>
+      </div>
+      <div class="modal-footer" data-page-node-id="MWaQo1o8dr0lMUGx3SazW5">
+        <button class="btn btn-secondary" onclick="closeApiConfigModal()" data-page-node-id="pETLb0dVzCozP1GGGS5qpc">取消</button>
+        <button class="btn btn-primary" onclick="saveApiConfig()" data-page-node-id="6LXutm5tvyuS54hB57Rx5C">保存配置</button>
+        <button class="btn btn-success" onclick="testApiConnection()" data-page-node-id="dPewJ2Q1gWeHNGyrAZO6Ce">测试连接</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导出模态框 -->
+  <div class="modal" id="exportModal" data-page-node-id="s12TAsBukpm8cxgs8SPgFt">
+    <div class="modal-content" data-page-node-id="GLcvMiyHyQ9ei5pjRJyJo3">
+      <div class="modal-header" data-page-node-id="XVuNDxud29PIFSJI45VJQp">
+        <h3 class="modal-title" data-page-node-id="AuH6bA4ORaWUrT03msCjms">导出数据</h3>
+        <button class="modal-close" onclick="closeExportModal()" data-page-node-id="oHdcs6DvW4BD6KQomqGcrh">&times;</button>
+      </div>
+      <div class="modal-body" data-page-node-id="Y7ObAmSJkfrE9j9fw0AwbR">
+        <p style="margin-bottom: 12px; color: #8b949e;" data-page-node-id="BgSJR5GwBpiLN9aZdJoJhN">复制以下 JSON 代码,可用于导入或备份:</p>
+        <div class="code-block" id="exportCode" data-page-node-id="E4v5ghrjgLBE2L3ycjw7Bs"></div>
+      </div>
+      <div class="modal-footer" data-page-node-id="9WZtFQ98djgm9Ztlp21LJG">
+        <button class="btn btn-secondary" onclick="closeExportModal()" data-page-node-id="XuZIHxhOpOLywsCma9X7jy">关闭</button>
+        <button class="btn btn-primary" onclick="copyExport()" data-page-node-id="1eYT4FZ6jPqKlaOXIhPiiQ">复制到剪贴板</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 配置 ====================
+    var STORAGE_KEY = 'resourceNavData';
+    var API_BASE_KEY = 'resourceNavApiBase';
+    var API_ENABLED_KEY = 'resourceNavApiEnabled';
+
+    // 管理员 Token（服务端校验，前端不再硬编码明文密码）
+    var ADMIN_TOKEN_KEY = 'adminApiToken';
+    var ADMIN_TOKEN_VERSION = 'v1';
+    var ADMIN_TOKEN_VERSION_KEY = 'adminApiTokenVersion';
+
+    // 全局 fetch 包装：凡是发往 API_BASE 的请求自动带上管理员 Token；
+    // 若返回 401（Token 失效）则强制回到登录页
+    (function() {
+      var __origFetch = window.fetch ? window.fetch.bind(window) : null;
+      if (!__origFetch) return;
+      window.fetch = function(input, init) {
+        init = init || {};
+        var url = typeof input === 'string' ? input : (input && input.url) || '';
+        var base = (API_BASE || '').replace(/\/$/, '');
+        if (base && url.indexOf(base) === 0) {
+          var t = localStorage.getItem(ADMIN_TOKEN_KEY);
+          if (t) {
+            init.headers = init.headers || {};
+            var hasAuth = false;
+            if (init.headers instanceof Headers) {
+              hasAuth = init.headers.has('Authorization');
+            } else {
+              for (var k in init.headers) {
+                if (String(k).toLowerCase() === 'authorization') { hasAuth = true; break; }
+              }
+            }
+            if (!hasAuth) {
+              if (init.headers instanceof Headers) init.headers.set('Authorization', 'Bearer ' + t);
+              else init.headers['Authorization'] = 'Bearer ' + t;
+            }
+          }
+        }
+        return __origFetch(input, init).then(function(resp) {
+          if (resp.status === 401 && base && url.indexOf(base) === 0 && !window.__adminLoginShown) {
+            window.__adminLoginShown = true;
+            localStorage.removeItem(ADMIN_TOKEN_KEY);
+            showLoginForce();
+          }
+          return resp;
+        });
+      };
+    })();
+
+    // Cloudflare Worker API 地址(默认空,使用本地存储)
+    var API_BASE = 'https://api.a520.cc.cd';
+
+    // 分类映射
+    const categoryMap = {
+      'software': '软件工具',
+      'learning': '学习资源',
+      'tools': '实用工具',
+      'movie': '影视资源'
+    };
+
+    const subCategoryMap = {
+      'pc': '电脑软件',
+      'mobile': '手机软件',
+      '': '-',
+    };
+
+    // 网盘配置
+    const panTypes = [
+      { type: 'baidu', name: '百度网盘' },
+      { type: 'lanzou', name: '蓝奏云' },
+      { type: '123pan', name: '123网盘' },
+      { type: 'aliyun', name: '移动云盘' },
+      { type: 'quark', name: '夸克网盘' },
+      { type: 'xunlei', name: '迅雷云盘' }
+    ];
+
+    // 数据存储
+    var resources = [];
+
+    // ==================== API 工具函数 ====================
+
+    // 判断是否使用 API 模式
+    function isApiMode() {
+      return API_BASE && API_BASE.length > 0;
+    }
+
+    // 通用 API 请求
+    async function apiRequest(url, options) {
+      options = options || {};
+      const fullUrl = API_BASE + url;
+      const headers = { 'Content-Type': 'application/json' };
+      // 携带管理员 token（/api/config 等写接口已在 Worker 侧加鉴权，缺 token 会 401）
+      var _tk = localStorage.getItem(ADMIN_TOKEN_KEY);
+      if (_tk) headers['Authorization'] = 'Bearer ' + _tk;
+      const response = await fetch(fullUrl, {
+        method: options.method || 'GET',
+        headers: headers,
+        body: options.body ? JSON.stringify(options.body) : null
+      });
+
+      if (!response.ok) {
+        throw new Error('HTTP ' + response.status);
+      }
+
+      const data = await response.json();
+      if (data.code !== 0) {
+        throw new Error(data.msg || 'API 错误');
+      }
+
+      return data;
+    }
+
+    // ==================== 初始化 ====================
+
+    function init() {
+      // 加载保存的 API 配置
+      const savedApiBase = localStorage.getItem(API_BASE_KEY);
+      const savedApiEnabled = localStorage.getItem(API_ENABLED_KEY);
+
+      // 默认启用云模式（首次使用或未配置时自动连接）
+      if (savedApiEnabled === null && !savedApiBase) {
+        API_BASE = 'https://api.a520.cc.cd';
+        localStorage.setItem(API_BASE_KEY, API_BASE);
+        localStorage.setItem(API_ENABLED_KEY, 'true');
+      } else if (savedApiEnabled === 'true' && savedApiBase) {
+        API_BASE = savedApiBase;
+      }
+
+      // 调试：在控制台输出状态
+      console.log('[DEBUG] init() called', { API_BASE: API_BASE, isApiMode: isApiMode(), savedApiBase: savedApiBase, savedApiEnabled: savedApiEnabled });
+
+      // 显示/隐藏 API 配置提示
+      updateApiHint();
+
+      // 显示初始加载状态
+      var emptyEl = document.getElementById('emptyState');
+      if (emptyEl) {
+        emptyEl.style.display = 'block';
+        emptyEl.innerHTML = '<div class="empty-icon">⏳</div><div class="empty-text" style="margin-top:12px">正在从云端加载数据...</div>';
+      }
+
+      if (isApiMode()) {
+        // API 模式:从云端加载
+        loadFromApi();
+      } else {
+        // 本地模式
+        loadLocal();
+        renderTable();
+        updateStats();
+      }
+    }
+
+    function updateApiHint() {
+      const hint = document.getElementById('apiConfigHint');
+      if (!hint) return; // 元素可能不存在，安全跳过
+      if (!isApiMode()) {
+        hint.style.display = 'block';
+      } else {
+        hint.style.display = 'none';
+      }
+    }
+
+    // 从 API 分页加载全部数据（修正：原 total 只取首屏条数，导致只加载前 50/1155 条）
+    async function loadFromApi() {
+      var emptyEl = document.getElementById('emptyState');
+      try {
+        var allData = [];
+        var pageSize = 100;
+        var offset = 0;
+        console.log('[DEBUG] loadFromApi() starting, API_BASE=', API_BASE);
+        // 逐页拉取，直到返回不足一页或为空，确保加载全部记录
+        while (true) {
+          var result = await apiRequest('/api/resources?limit=' + pageSize + '&offset=' + offset);
+          var arr = Array.isArray(result.data) ? result.data : (result.data && result.data.list) || [];
+          console.log('[DEBUG] page offset=' + offset + ' got ' + arr.length + ' items');
+          if (arr.length === 0) break;
+          allData = allData.concat(arr);
+          offset += pageSize;
+          if (arr.length < pageSize) break;
+        }
+        console.log('[DEBUG] loadFromApi() total loaded: ' + allData.length);
+        resources = allData;
+        // 同步到本地作为缓存
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(resources));
+        renderTable();
+        updateStats();
+      } catch (err) {
+        console.error('API 加载失败:', err);
+        // 在页面显示错误信息
+        if (emptyEl) {
+          emptyEl.style.display = 'block';
+          emptyEl.innerHTML = '<div class="empty-icon">⚠️</div><div class="empty-text" style="margin-top:12px;color:#f85149;">API 加载失败: ' + err.message + '<br><button onclick="loadFromApi()" style="margin-top:8px;padding:8px 16px;background:#3b82f6;color:#fff;border:none;border-radius:6px;cursor:pointer;">重试</button></div>';
+        }
+        alert('API 加载失败: ' + err.message + ',使用本地缓存');
+        loadLocal();
+        renderTable();
+        updateStats();
+      }
+    }
+
+    // 本地存储加载
+    function loadLocal() {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          resources = JSON.parse(saved);
+        } catch (e) {
+          resources = [];
+        }
+      }
+    }
+
+    // ==================== 登录相关 ====================
+
+    async function login() {
+      var input = document.getElementById('passwordInput').value;
+      var errEl = document.getElementById('loginError');
+      if (!input) {
+        errEl.textContent = '请输入密码';
+        errEl.style.display = 'block';
+        return;
+      }
+      try {
+        var resp = await fetch(API_BASE + '/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: input })
+        });
+        var data = await resp.json().catch(function() { return {}; });
+        if (data.code === 0 && data.token) {
+          localStorage.setItem(ADMIN_TOKEN_KEY, data.token);
+          localStorage.setItem(ADMIN_TOKEN_VERSION_KEY, ADMIN_TOKEN_VERSION);
+          window.__adminLoginShown = false;
+          document.getElementById('loginPage').style.display = 'none';
+          document.getElementById('adminPage').style.display = 'block';
+          errEl.style.display = 'none';
+          document.getElementById('passwordInput').value = '';
+          init();
+        } else {
+          errEl.textContent = data.msg || '密码错误';
+          errEl.style.display = 'block';
+          document.getElementById('passwordInput').value = '';
+        }
+      } catch (e) {
+        errEl.textContent = '登录失败：' + (e.message || '网络错误');
+        errEl.style.display = 'block';
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem(ADMIN_TOKEN_KEY);
+      sessionStorage.removeItem('adminLoggedIn');
+      document.getElementById('adminPage').style.display = 'none';
+      document.getElementById('loginPage').style.display = 'flex';
+      document.getElementById('passwordInput').value = '';
+      document.getElementById('loginError').style.display = 'none';
+    }
+
+    function showLoginForce() {
+      var loginPage = document.getElementById('loginPage');
+      var adminPage = document.getElementById('adminPage');
+      if (loginPage) loginPage.style.display = 'flex';
+      if (adminPage) adminPage.style.display = 'none';
+      var errEl = document.getElementById('loginError');
+      if (errEl) { errEl.textContent = '登录已过期，请重新输入密码'; errEl.style.display = 'block'; }
+      var pwdEl = document.getElementById('passwordInput');
+      if (pwdEl) pwdEl.value = '';
+    }
+
+    // 检查登录状态：本地存有有效 Token 则直接进入后台
+    if (localStorage.getItem(ADMIN_TOKEN_KEY)) {
+      document.getElementById('loginPage').style.display = 'none';
+      document.getElementById('adminPage').style.display = 'block';
+      init();
+    } else {
+      init();
+    }
+
+    // ==================== 分类切换 ====================
+
+    function onCategoryChange() {
+      var cat = document.getElementById('resCategory').value;
+      var subSelect = document.getElementById('resSubCategory');
+      if (cat === 'software') {
+        subSelect.disabled = false;
+      } else {
+        subSelect.disabled = true;
+        subSelect.value = '';
+      }
+    }
+
+    // ==================== 数据保存 ====================
+
+    async function saveData() {
+      // 始终保存到本地
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(resources));
+
+      // API 模式:同步到云端
+      if (isApiMode()) {
+        try {
+          // 这里可以添加批量同步逻辑
+          // 目前采用单条保存的方式
+        } catch (err) {
+          console.error('API 同步失败:', err);
+        }
+      }
+    }
+
+    // ==================== 统计 ====================
+
+    function updateStats() {
+      var elTotal = document.getElementById('statTotal');
+      var elHot = document.getElementById('statHot');
+      var elCats = document.getElementById('statCategories');
+      if (elTotal) elTotal.textContent = resources.length;
+      if (elHot) elHot.textContent = resources.filter(function(r) { return r.isHot; }).length;
+      var categories = new Set();
+      resources.forEach(function(r) {
+        categories.add(r.category);
+      });
+      if (elCats) elCats.textContent = categories.size;
+    }
+
+    // ==================== 表格渲染 ====================
+
+    
+
+    // ==================== 加载云端数据（按钮触发） ====================
+    async function loadAllResourcesFromApi() {
+      if (!API_BASE) { alert('请先配置 API 地址'); return; }
+      var btn = document.getElementById('btnLoadResources');
+      if (btn) { btn.textContent = '加载中...'; btn.disabled = true; }
+      try {
+        // 使用 offset 分页加载全部数据（与 loadFromApi 一致）
+        var allData = [];
+        var pageSize = 100;
+        var offset = 0;
+        while (true) {
+          var result = await apiRequest('/api/resources?limit=' + pageSize + '&offset=' + offset);
+          var arr = Array.isArray(result.data) ? result.data : (result.data && result.data.list) || [];
+          if (arr.length === 0) break;
+          allData = allData.concat(arr);
+          offset += pageSize;
+          if (arr.length < pageSize) break;
+        }
+        resources = allData;
+        saveData();
+        renderTable();
+        updateStats();
+        alert('云端数据加载完成，共 ' + resources.length + ' 条资源');
+      } catch(e) { alert('加载失败: ' + e.message); }
+      if (btn) { btn.textContent = '加载云端数据'; btn.disabled = false; }
+    }
+
+    function renderTable() {
+      var tbody = document.getElementById('resourceTable');
+      var emptyState = document.getElementById('emptyState');
+
+      if (resources.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+
+      tbody.innerHTML = resources.map(function(res, index) {
+        var panLinksHtml = '';
+        if (Array.isArray(res.panLinks) && res.panLinks.length > 0) {
+          panLinksHtml = '<br>' + res.panLinks.filter(function(p) { return p.link; }).map(function(p) {
+            return '<span style="color:#9e6a03;font-size:12px;">' + p.name + (p.code ? ' (码:' + p.code + ')' : '') + '</span>';
+          }).join('<br>');
+        }
+
+        return '<tr>' +
+          '<td>' +
+            '<div class="resource-title">' + escapeHtml(res.title) + '</div>' +
+            '<div class="resource-desc">' + escapeHtml(res.description || '') + '</div>' +
+          '</td>' +
+          '<td>' + (categoryMap[res.category] || res.category) + '</td>' +
+          '<td>' + (subCategoryMap[res.subcategory] || (res.subcategory || '-')) + '</td>' +
+          '<td>' +
+            (res.tags || []).map(function(tag) { return '<span class="tag">' + escapeHtml(tag) + '</span>'; }).join('') +
+          '</td>' +
+          '<td>' +
+            (res.link ? '<a href="' + res.link + '" target="_blank" style="color:#3b82f6;text-decoration:none;">访问链接</a>' : '-') +
+            panLinksHtml +
+          '</td>' +
+          '<td>' +
+            (res.isHot ? '<span class="badge-hot">HOT</span>' : '<span style="color:#6e7681;">-</span>') +
+          '</td>' +
+          '<td>' +
+            '<div class="action-btns">' +
+              '<button class="btn btn-primary btn-small" onclick="editResource(' + index + ')">编辑</button>' +
+              '<button class="btn btn-danger btn-small" onclick="deleteResource(' + index + ')">删除</button>' +
+            '</div>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    // ==================== 模态框操作 ====================
+
+    function openModal() {
+      document.getElementById('modalTitle').textContent = '添加资源';
+      document.getElementById('editId').value = '';
+      document.getElementById('resTitle').value = '';
+      document.getElementById('resDesc').value = '';
+      document.getElementById('resCategory').value = '';
+      document.getElementById('resSubCategory').value = '';
+      onCategoryChange();
+      document.getElementById('resTags').value = '';
+      document.getElementById('resLink').value = '';
+      document.getElementById('resIcon').value = '';
+      document.getElementById('resScreenshot').value = '';
+      document.getElementById('iconPreview').style.display = 'none';
+      document.getElementById('screenshotPreview').style.display = 'none';
+      document.getElementById('resHot').checked = false;
+
+      panTypes.forEach(function(pan) {
+        document.getElementById('pan_' + pan.type + '_link').value = '';
+        document.getElementById('pan_' + pan.type + '_code').value = '';
+      });
+
+      document.getElementById('resourceModal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('resourceModal').classList.remove('active');
+    }
+
+    // ==================== 保存资源 ====================
+
+    async function saveResource() {
+      var id = document.getElementById('editId').value;
+      var title = document.getElementById('resTitle').value.trim();
+      var description = document.getElementById('resDesc').value.trim();
+      var category = document.getElementById('resCategory').value;
+      var subCategory = document.getElementById('resSubCategory').value;
+      var tagsStr = document.getElementById('resTags').value.trim();
+      var link = document.getElementById('resLink').value.trim();
+      var icon = document.getElementById('resIcon').value.trim();
+      var isHot = document.getElementById('resHot').checked;
+
+      if (!title) {
+        alert('请输入资源标题');
+        return;
+      }
+      if (!category) {
+        alert('请选择分类');
+        return;
+      }
+      if (category === 'software' && !subCategory) {
+        alert('软件工具类必须选择子分类');
+        return;
+      }
+
+      var tags = tagsStr ? tagsStr.split(/[,,]/).map(function(t) { return t.trim(); }).filter(function(t) { return t; }) : [];
+
+      var panLinks = [];
+      panTypes.forEach(function(pan) {
+        var panLink = document.getElementById('pan_' + pan.type + '_link').value.trim();
+        var panCode = document.getElementById('pan_' + pan.type + '_code').value.trim();
+        if (panLink) {
+          panLinks.push({
+            type: pan.type,
+            name: pan.name,
+            link: panLink,
+            code: panCode
+          });
+        }
+      });
+
+      var screenshot = document.getElementById('resScreenshot').value.trim();
+
+      var resource = {
+        id: id || Date.now().toString(),
+        title: title,
+        description: description,
+        category: category,
+        subcategory: subCategory,
+        tags: tags,
+        link: link,
+        panLinks: panLinks,
+        icon: icon || 'https://picsum.photos/100/100?random=' + Math.floor(Math.random() * 100),
+        screenshot: screenshot,
+        clicks: 0,
+        isHot: isHot
+      };
+
+      // API 模式
+      if (isApiMode()) {
+        try {
+          if (id) {
+            // 更新
+            await apiRequest('/api/resources/' + id, {
+              method: 'PUT',
+              body: resource
+            });
+            // 更新本地数组
+            var index = resources.findIndex(function(r) { return r.id === id; });
+            if (index !== -1) {
+              resources[index] = resource;
+            }
+          } else {
+            // 创建
+            const result = await apiRequest('/api/resources', {
+              method: 'POST',
+              body: resource
+            });
+            resource.id = result.id || resource.id;
+            resources.push(resource);
+          }
+          saveData();
+          renderTable();
+          updateStats();
+          closeModal();
+        } catch (err) {
+          alert('保存失败: ' + err.message);
+        }
+      } else {
+        // 本地模式
+        if (id) {
+          var index = -1;
+          for (var i = 0; i < resources.length; i++) {
+            if (resources[i].id === id) {
+              index = i;
+              break;
+            }
+          }
+          if (index !== -1) {
+            resource.clicks = resources[index].clicks || 0;
+            resources[index] = resource;
+          }
+        } else {
+          resources.push(resource);
+        }
+
+        saveData();
+        renderTable();
+        updateStats();
+        closeModal();
+      }
+    }
+
+    // ==================== 编辑资源 ====================
+
+    function editResource(index) {
+      var res = resources[index];
+      document.getElementById('modalTitle').textContent = '编辑资源';
+      document.getElementById('editId').value = res.id;
+      document.getElementById('resTitle').value = res.title;
+      document.getElementById('resDesc').value = res.description || '';
+
+      document.getElementById('resCategory').value = res.category || '';
+      var sub = res.subcategory || '';
+      document.getElementById('resSubCategory').value = sub;
+      document.getElementById('resSubCategory').disabled = (res.category !== 'software');
+
+      document.getElementById('resTags').value = (res.tags || []).join(', ');
+      document.getElementById('resLink').value = res.link || '';
+      document.getElementById('resIcon').value = res.icon || '';
+      document.getElementById('resScreenshot').value = res.screenshot || '';
+      if (res.icon) { previewIcon(); }
+      if (res.screenshot) { previewScreenshot(); }
+      document.getElementById('resHot').checked = res.isHot || false;
+
+      panTypes.forEach(function(pan) {
+        var found = null;
+        if (Array.isArray(res.panLinks)) {
+          for (var j = 0; j < res.panLinks.length; j++) {
+            if (res.panLinks[j].type === pan.type) {
+              found = res.panLinks[j];
+              break;
+            }
+          }
+        }
+        document.getElementById('pan_' + pan.type + '_link').value = found ? found.link : '';
+        document.getElementById('pan_' + pan.type + '_code').value = found ? found.code : '';
+      });
+
+      document.getElementById('resourceModal').classList.add('active');
+    }
+
+    // ==================== 删除资源 ====================
+
+    async function deleteResource(index) {
+      if (!confirm('确定要删除这个资源吗?')) return;
+
+      var res = resources[index];
+
+      // API 模式
+      if (isApiMode()) {
+        try {
+          await apiRequest('/api/resources/' + res.id, {
+            method: 'DELETE'
+          });
+          resources.splice(index, 1);
+          saveData();
+          renderTable();
+          updateStats();
+        } catch (err) {
+          alert('删除失败: ' + err.message);
+        }
+      } else {
+        // 本地模式
+        resources.splice(index, 1);
+        saveData();
+        renderTable();
+        updateStats();
+      }
+    }
+
+    // ==================== 导出导入 ====================
+
+    function exportData() {
+      var exportObj = resources.map(function(r) {
+        return {
+          id: r.id,
+          title: r.title,
+          description: r.description,
+          category: r.category,
+          tags: r.tags,
+          link: r.link,
+          panLinks: r.panLinks || [],
+          icon: r.icon,
+          clicks: r.clicks || 0,
+          isHot: r.isHot || false
+        };
+      });
+
+      var jsonStr = JSON.stringify(exportObj, null, 2);
+      document.getElementById('exportCode').textContent = jsonStr;
+      document.getElementById('exportModal').classList.add('active');
+    }
+
+    function closeExportModal() {
+      document.getElementById('exportModal').classList.remove('active');
+    }
+
+    function copyExport() {
+      var code = document.getElementById('exportCode').textContent;
+      navigator.clipboard.writeText(code).then(function() {
+        alert('已复制到剪贴板!');
+      }).catch(function() {
+        var textarea = document.createElement('textarea');
+        textarea.value = code;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        alert('已复制到剪贴板!');
+      });
+    }
+
+    function importData() {
+      document.getElementById('importFile').click();
+    }
+
+    function handleImport(event) {
+      var file = event.target.files[0];
+      if (!file) return;
+
+      var reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          var data = JSON.parse(e.target.result);
+          if (Array.isArray(data)) {
+            // API 模式:批量导入到云端
+            if (isApiMode()) {
+              try {
+                for (var i = 0; i < data.length; i++) {
+                  await apiRequest('/api/resources', {
+                    method: 'POST',
+                    body: data[i]
+                  });
+                }
+                await loadFromApi();
+                alert('导入成功!共 ' + data.length + ' 条资源已同步到云端');
+              } catch (err) {
+                alert('云端导入失败: ' + err.message);
+              }
+            } else {
+              // 本地模式
+              resources = data;
+              saveData();
+              renderTable();
+              updateStats();
+              alert('导入成功!共 ' + data.length + ' 条资源');
+            }
+          } else {
+            alert('文件格式错误,需要 JSON 数组');
+          }
+        } catch (err) {
+          alert('解析失败:' + err.message);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // ==================== HTML 转义 ====================
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      var div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ==================== 密码修改 ====================
+
+    function openPasswordModal() {
+      document.getElementById('passwordModal').classList.add('active');
+      document.getElementById('oldPassword').value = '';
+      document.getElementById('newPassword').value = '';
+      document.getElementById('confirmPassword').value = '';
+      document.getElementById('passwordError').style.display = 'none';
+      document.getElementById('passwordSuccess').style.display = 'none';
+    }
+
+    function closePasswordModal() {
+      document.getElementById('passwordModal').classList.remove('active');
+    }
+
+    async function changePassword() {
+      var oldPwd = document.getElementById('oldPassword').value;
+      var newPwd = document.getElementById('newPassword').value;
+      var confirmPwd = document.getElementById('confirmPassword').value;
+      var errorEl = document.getElementById('passwordError');
+      var successEl = document.getElementById('passwordSuccess');
+
+      errorEl.style.display = 'none';
+      successEl.style.display = 'none';
+
+      if (!oldPwd || !newPwd) {
+        errorEl.textContent = '请输入当前密码和新密码';
+        errorEl.style.display = 'block';
+        return;
+      }
+      if (newPwd !== confirmPwd) {
+        errorEl.textContent = '两次输入的新密码不一致';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      try {
+        var resp = await fetch(API_BASE + '/api/admin/change-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ oldPassword: oldPwd, newPassword: newPwd })
+        });
+        var data = await resp.json().catch(function() { return {}; });
+        if (data.code === 0) {
+          if (data.token) localStorage.setItem(ADMIN_TOKEN_KEY, data.token);
+          successEl.style.display = 'block';
+          setTimeout(function() { closePasswordModal(); }, 1500);
+        } else {
+          errorEl.textContent = data.msg || '修改失败';
+          errorEl.style.display = 'block';
+        }
+      } catch (e) {
+        errorEl.textContent = '修改失败：' + (e.message || '网络错误');
+        errorEl.style.display = 'block';
+      }
+    }
+
+    // 管理员 Token 版本变更时作废本地旧 Token，避免旧 Token 一直有效
+    if (localStorage.getItem(ADMIN_TOKEN_VERSION_KEY) !== ADMIN_TOKEN_VERSION) {
+      localStorage.removeItem(ADMIN_TOKEN_KEY);
+      localStorage.setItem(ADMIN_TOKEN_VERSION_KEY, ADMIN_TOKEN_VERSION);
+    }
+
+    // ==================== API 配置 ====================
+
+    function openApiConfigModal() {
+      document.getElementById('apiConfigModal').classList.add('active');
+      document.getElementById('apiBaseUrl').value = API_BASE || '';
+      document.getElementById('apiEnabled').checked = isApiMode();
+      document.getElementById('apiConfigError').style.display = 'none';
+      document.getElementById('apiConfigSuccess').style.display = 'none';
+      // 加载热词
+      loadHotTagsToForm();
+    }
+
+    // 从云端/本地加载热词
+    async function loadHotTagsToForm() {
+      var el = document.getElementById('hotTagsInput');
+      if (!isApiMode()) {
+        var local = JSON.parse(localStorage.getItem('resourceNavHotTags') || '[]');
+        el.value = local.length > 0 ? local.join(',') : '';
+        return;
+      }
+      try {
+        var cfg = await apiRequest('/api/config');
+        if (cfg && cfg.data && cfg.data.hotTags) {
+          el.value = cfg.data.hotTags.join(',');
+        }
+      } catch(e) {
+        console.error('加载热词失败', e);
+      }
+    }
+
+    function closeApiConfigModal() {
+      document.getElementById('apiConfigModal').classList.remove('active');
+    }
+
+    function saveApiConfig() {
+      var apiUrl = document.getElementById('apiBaseUrl').value.trim();
+      var enabled = document.getElementById('apiEnabled').checked;
+      var errorEl = document.getElementById('apiConfigError');
+      var successEl = document.getElementById('apiConfigSuccess');
+
+      errorEl.style.display = 'none';
+      successEl.style.display = 'none';
+
+      if (enabled && !apiUrl) {
+        errorEl.textContent = '启用 API 时必须填写 API 地址';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      // 移除末尾的斜杠
+      if (apiUrl && apiUrl.endsWith('/')) {
+        apiUrl = apiUrl.slice(0, -1);
+      }
+
+      API_BASE = enabled ? apiUrl : '';
+      localStorage.setItem(API_BASE_KEY, API_BASE);
+      
+      // 保存热词
+      var hotTagsStr = document.getElementById('hotTagsInput').value.trim();
+      var hotTags = hotTagsStr ? hotTagsStr.split(',').map(function(s) { return s.trim(); }).filter(Boolean) : [];
+      localStorage.setItem('resourceNavHotTags', JSON.stringify(hotTags));
+      if (enabled && hotTags.length > 0) {
+        apiRequest('/api/config', {
+          method: 'PUT',
+          body: { key: 'hotTags', value: hotTags }
+        }).catch(function(e) { console.error('保存热词到云端失败', e); });
+      }
+      
+      localStorage.setItem(API_ENABLED_KEY, enabled ? 'true' : 'false');
+
+      successEl.style.display = 'block';
+      updateApiHint();
+
+      setTimeout(function() {
+        closeApiConfigModal();
+        if (isApiMode()) {
+          loadFromApi();
+        }
+      }, 1500);
+    }
+
+    async function testApiConnection() {
+      var apiUrl = document.getElementById('apiBaseUrl').value.trim();
+      var errorEl = document.getElementById('apiConfigError');
+      var successEl = document.getElementById('apiConfigSuccess');
+
+      errorEl.style.display = 'none';
+      successEl.style.display = 'none';
+
+      if (!apiUrl) {
+        errorEl.textContent = '请先填写 API 地址';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      // 移除末尾的斜杠
+      if (apiUrl.endsWith('/')) {
+        apiUrl = apiUrl.slice(0, -1);
+      }
+
+      try {
+        const response = await fetch(apiUrl + '/api/stats');
+        const data = await response.json();
+
+        if (data.code === 0) {
+          successEl.textContent = '连接成功!当前共有 ' + data.data.total + ' 条资源';
+          successEl.style.display = 'block';
+        } else {
+          errorEl.textContent = 'API 返回错误: ' + (data.msg || '未知错误');
+          errorEl.style.display = 'block';
+        }
+      } catch (err) {
+        errorEl.textContent = '连接失败: ' + err.message;
+        errorEl.style.display = 'block';
+      }
+    }
+
+    // ==================== 事件监听 ====================
+
+    // 图标 & 截图预览
+    function previewIcon() {
+      var url = document.getElementById('resIcon').value.trim();
+      var img = document.getElementById('iconPreview');
+      if (url) {
+        img.src = url;
+        img.style.display = 'block';
+      } else {
+        img.style.display = 'none';
+      }
+    }
+
+    function previewScreenshot() {
+      var url = document.getElementById('resScreenshot').value.trim();
+      var img = document.getElementById('screenshotPreview');
+      if (url) {
+        img.src = url;
+        img.style.display = 'block';
+      } else {
+        img.style.display = 'none';
+      }
+    }
+
+    // 图片上传
+    var _uploadField = '';
+    function uploadImage(field) {
+      _uploadField = field;
+      document.getElementById('_uploadInput').click();
+    }
+
+    function handleImageSelect(input) {
+      var file = input.files[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        alert('图片不能超过 5MB');
+        input.value = '';
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        var dataUrl = ev.target.result;
+        var b64 = dataUrl.split(',')[1];
+        var body = {
+          resourceId: document.getElementById('resId').value || 'upload',
+          field: _uploadField,
+          filename: file.name,
+          data: b64
+        };
+        var input = document.getElementById(_uploadField === 'icon' ? 'resIcon' : 'resScreenshot');
+        input.value = '上传中...';
+        input.disabled = true;
+        apiRequest('/api/upload', { method: 'POST', body: body })
+          .then(function(r) {
+            input.value = r.url;
+            input.disabled = false;
+            if (_uploadField === 'icon') previewIcon();
+            else previewScreenshot();
+          })
+          .catch(function(err) {
+            alert('上传失败: ' + err.message);
+            input.value = '';
+            input.disabled = false;
+          });
+      };
+      reader.readAsDataURL(file);
+      input.value = '';
+    }
+
+    document.getElementById('resourceModal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+    document.getElementById('exportModal').addEventListener('click', function(e) {
+      if (e.target === this) closeExportModal();
+    });
+    document.getElementById('passwordModal').addEventListener('click', function(e) {
+      if (e.target === this) closePasswordModal();
+    });
+    document.getElementById('apiConfigModal').addEventListener('click', function(e) {
+      if (e.target === this) closeApiConfigModal();
+    });
+
+    // ==================== 影视资源管理 ====================
+    var currentTab = 'resources';
+    var movieSearchResults = [];
+    var movieDetailData = null;
+    var movieTempPanLinks = [];
+
+    function switchTab(tab) {
+      currentTab = tab;
+      var tabs = document.querySelectorAll('.tab-nav button');
+      for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+      // 先全部隐藏
+      document.getElementById('resourceSection').style.display = 'none';
+      document.getElementById('movieSection').classList.remove('active');
+      document.getElementById('movieSection').style.display = 'none';
+      document.getElementById('defaultCardsSection').style.display = 'none';
+      document.getElementById('btnAddResource').style.display = 'none';
+      if (tab === 'resources') {
+        tabs[0].classList.add('active');
+        document.getElementById('resourceSection').style.display = 'block';
+        document.getElementById('btnAddResource').style.display = '';
+      } else if (tab === 'movies') {
+        tabs[1].classList.add('active');
+        document.getElementById('movieSection').classList.add('active');
+        document.getElementById('movieSection').style.display = 'block';
+        loadImportedMovies();
+      } else if (tab === 'defaultcards') {
+        tabs[2].classList.add('active');
+        document.getElementById('defaultCardsSection').style.display = 'block';
+        dcLoadCards();
+      }
+      var hintEl = document.getElementById('apiConfigHint');
+      if (hintEl) hintEl.style.display = tab === 'resources' ? '' : 'none';
+      if (tab === 'resources') document.getElementById('statsGrid') && (document.getElementById('statsGrid').style.display = '');
+      else document.getElementById('statsGrid') && (document.getElementById('statsGrid').style.display = 'none');
+    }
+
+    function searchMovie() {
+      var query = document.getElementById('movieSearchInput').value.trim();
+      var type = document.getElementById('movieSearchType').value;
+      if (!query) return alert('请输入影视名称');
+      var statusEl = document.getElementById('movieSearchStatus');
+      statusEl.style.display = 'block';
+      statusEl.textContent = '正在搜索 TMDB...';
+      movieSearchResults = [];
+      movieDetailData = null;
+      movieTempPanLinks = [];
+      document.getElementById('movieDetailPreview').style.display = 'none';
+      var apiUrl = API_BASE ? (API_BASE.replace(/\/$/, '') + '/api/movies/search') : null;
+      if (!apiUrl) return alert('请先在 API 配置中填入 Worker 地址');
+      fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: query, type: type }) })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data.code !== 0) { statusEl.textContent = '搜索失败: ' + data.msg; return; }
+          movieSearchResults = data.data;
+          statusEl.style.display = 'none';
+          renderMovieSearchResults();
+        })
+        .catch(function(e) { statusEl.textContent = '搜索失败: ' + e.message; });
+    }
+
+    function renderMovieSearchResults() {
+      var grid = document.getElementById('movieGrid');
+      if (!movieSearchResults.length) { grid.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">未找到匹配的影视</div></div>'; return; }
+      var html = '';
+      for (var i = 0; i < movieSearchResults.length; i++) {
+        var m = movieSearchResults[i];
+        html += '<div class="movie-card" onclick="selectMovie(' + i + ')">' +
+          '<img src="' + (m.poster || 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="240" fill="%2321262d"><text x="80" y="120" text-anchor="middle" fill="%236e7681" font-size="14">' + (m.title||'').substring(0,4) + '</text></svg>')) + '" alt="" onerror="this.src=\'data:image/svg+xml,\'+encodeURIComponent(\'<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"160\" height=\"240\" fill=\"%2321262d\"><text x=\"80\" y=\"120\" text-anchor=\"middle\" fill=\"%236e7681\" font-size=\"14\">\'+escapeHtml(m.title).substring(0,4)+\'</text></svg>\')">' +
+          '<div class="movie-info"><div class="movie-title">' + m.title + '</div>' +
+          '<div class="movie-meta">' + (m.year || '?') + ' ⭐' + (m.rating || 'N/A') + '</div></div></div>';
+      }
+      grid.innerHTML = html;
+    }
+
+    function selectMovie(idx) {
+      var m = movieSearchResults[idx];
+      if (!m) return;
+      var statusEl = document.getElementById('movieSearchStatus');
+      statusEl.style.display = 'block';
+      statusEl.textContent = '正在获取详情...';
+      var apiUrl = API_BASE ? (API_BASE.replace(/\/$/, '') + '/api/movies/detail') : null;
+      fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tmdbId: m.tmdbId, type: m.mediaType || 'movie' }) })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          statusEl.style.display = 'none';
+          if (data.code !== 0) { alert('获取详情失败: ' + data.msg); return; }
+          movieDetailData = data.data;
+          movieTempPanLinks = [];
+          renderMoviePreview();
+          // 自动匹配网盘
+          autoMatchPanLinks(m.title || m.originalTitle, function(matchedCount) {
+            if (matchedCount > 0) {
+              statusEl.style.display = 'block';
+              statusEl.textContent = '✅ 已自动匹配 ' + matchedCount + ' 个网盘链接，可手动调整后导入';
+              setTimeout(function() { statusEl.style.display = 'none'; }, 4000);
+            }
+          });
+        })
+        .catch(function(e) { statusEl.textContent = '获取详情失败: ' + e.message; });
+    }
+
+    // PanSou 类型 → 项目网盘类型映射
+    var pansouTypeMap = {
+      'baidu': 'baidu', 'quark': 'quark', '123': '123',
+      'aliyun': 'aliyun', 'alipan': 'aliyun', 'xunlei': 'xunlei',
+      'tianyi': 'tianyi', '115': '115'
+    };
+
+    // 网盘类型名称映射
+    var moviePanNames = { baidu: '百度网盘', quark: '夸克网盘', '123': '123网盘', aliyun: '阿里云盘', xunlei: '迅雷云盘', tianyi: '天翼云盘', '115': '115网盘' };
+
+    // ==================== 热门排行 + 批量导入 ====================
+    var trendingResults = [];
+    var trendingChecked = {};
+    var trendingCurrentPage = 1;
+
+    function loadTrending(page) {
+      trendingCurrentPage = page || 1;
+      var statusEl = document.getElementById('movieSearchStatus');
+      statusEl.style.display = 'block';
+      statusEl.textContent = '🔥 正在获取 TMDB 流行榜...';
+      var apiUrl = API_BASE ? (API_BASE.replace(/\/$/, '') + '/api/movies/trending?page=' + trendingCurrentPage) : null;
+      if (!apiUrl) { statusEl.style.display = 'none'; return alert('请先配置 API 地址'); }
+      fetch(apiUrl)
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data.code !== 0 || !data.data || !data.data.results) { statusEl.style.display = 'none'; alert('获取热门失败'); return; }
+          var movies = data.data.results;
+          statusEl.textContent = '🔍 正在并行搜索网盘链接...（' + movies.length + ' 部电影）';
+          // 前端并行搜 PanSou
+          var ptTypeMap = { baidu: 'baidu', quark: 'quark', '123': '123', aliyun: 'aliyun', alipan: 'aliyun', xunlei: 'xunlei', tianyi: 'tianyi', '115': '115' };
+          var oneYearMs = 365 * 86400000;
+          var nowMs = Date.now();
+          function searchPan(title) {
+            return fetch('https://so.252035.xyz/api/search?kw=' + encodeURIComponent(title))
+              .then(function(r) { return r.json(); })
+              .catch(function() { return { code: -1 }; });
+          }
+          var promises = movies.map(function(m) {
+            var title = m.title || m.originalTitle || '';
+            return searchPan(title).then(function(pd) {
+              var tpFiles = [];
+              if (pd.code === 0 && pd.data && pd.data.merged_by_type) {
+                Object.entries(pd.data.merged_by_type).forEach(function(entry) {
+                  var pType = entry[0];
+                  var items = entry[1];
+                  if (Array.isArray(items)) {
+                    items.forEach(function(item) {
+                      var dt = new Date(item.datetime || 0).getTime();
+                      tpFiles.push({ type: pType, url: item.url || '', password: item.password || '', datetime: item.datetime || '', likelyExpired: item.datetime ? (nowMs - dt > oneYearMs) : true });
+                    });
+                  }
+                });
+              }
+              // 中文搜不到，用英文原名再试
+              if (tpFiles.length === 0 && m.originalTitle && m.originalTitle !== title) {
+                return searchPan(m.originalTitle).then(function(pd2) {
+                  if (pd2.code === 0 && pd2.data && pd2.data.merged_by_type) {
+                    Object.entries(pd2.data.merged_by_type).forEach(function(entry) {
+                      var pType = entry[0];
+                      var items = entry[1];
+                      if (Array.isArray(items)) {
+                        items.forEach(function(item) {
+                          var dt = new Date(item.datetime || 0).getTime();
+                          tpFiles.push({ type: pType, url: item.url || '', password: item.password || '', datetime: item.datetime || '', likelyExpired: item.datetime ? (nowMs - dt > oneYearMs) : true });
+                        });
+                      }
+                    });
+                  }
+                  return tpFiles;
+                }).catch(function() { return tpFiles; });
+              }
+              return tpFiles;
+            }).then(function(tpFiles) {
+              var tpLinks = [];
+              var tpAdded = {};
+              for (var j = 0; j < tpFiles.length; j++) {
+                if (tpFiles[j].likelyExpired) continue;
+                var tpm = ptTypeMap[tpFiles[j].type];
+                if (!tpm || tpAdded[tpm]) continue;
+                tpLinks.push({ type: tpm, url: tpFiles[j].url || '', code: tpFiles[j].password || '', expired: false });
+                tpAdded[tpm] = true;
+              }
+              if (tpLinks.length === 0) {
+                for (var j2 = 0; j2 < tpFiles.length; j2++) {
+                  var tpm2 = ptTypeMap[tpFiles[j2].type];
+                  if (!tpm2 || tpAdded[tpm2]) continue;
+                  tpLinks.push({ type: tpm2, url: tpFiles[j2].url || '', code: tpFiles[j2].password || '', expired: true });
+                  tpAdded[tpm2] = true;
+                }
+              }
+              m.panLinks = tpLinks;
+              m.panTotal = tpFiles.length;
+              m.panExpired = tpFiles.filter(function(f) { return f.likelyExpired; }).length;
+              return m;
+            });
+          });
+          Promise.all(promises).then(function(results) {
+            trendingResults = results;
+            trendingChecked = {};
+            statusEl.style.display = 'none';
+            document.getElementById('trendingPanel').style.display = 'block';
+            document.getElementById('trendingPage').textContent = trendingCurrentPage;
+            document.getElementById('movieSearchStatus').style.display = 'block';
+            document.getElementById('movieSearchStatus').textContent = '✅ 找到 ' + trendingResults.length + ' 部电影（含网盘链接标注）';
+            setTimeout(function() { document.getElementById('movieSearchStatus').style.display = 'none'; }, 5000);
+            renderTrendingGrid();
+          });
+        })
+        .catch(function(e) { statusEl.style.display = 'none'; alert('获取热门失败: ' + e.message); });
+    }
+
+    function renderTrendingGrid() {
+      var grid = document.getElementById('trendingGrid');
+      var html = '';
+      for (var i = 0; i < trendingResults.length; i++) {
+        var m = trendingResults[i];
+        var panCount = (m.panLinks || []).length;
+        var allExpired = panCount > 0 && (m.panLinks || []).every(function(p) { return p.expired; });
+        var panHtml = '<div style="font-size:11px;color:' + (allExpired ? '#f59e0b' : '#3b82f6') + ';margin-top:3px">' +
+          (allExpired ? '⚠️ ' : '🔗 ') + panCount + ' 个网盘' + (allExpired ? ' (可能过期)' : '') +
+          '</div>';
+        var checked = trendingChecked[m.tmdbId] ? ' checked' : '';
+        html += '<div class="trending-card' + (checked ? ' checked' : '') + '" onclick="toggleTrending(' + i + ', event)">' +
+          '<img src="' + (m.poster || '') + '" alt="" onerror="this.style.display=\'none\'">' +
+          '<div class="trending-info">' +
+          '<div class="trending-title">' + (i + 1) + '. ' + escapeHtml(m.title) + '</div>' +
+          '<div class="trending-meta">📅 ' + (m.year || '?') + ' ⭐ ' + (m.rating || 'N/A') + ' 🔥 ' + (m.popularity || 0).toFixed(0) + '</div>' +
+          panHtml +
+          '</div>' +
+          '<input type="checkbox" class="trending-check" ' + (checked ? 'checked' : '') + ' onclick="event.stopPropagation();toggleTrending(' + i + ')">' +
+          '</div>';
+      }
+      grid.innerHTML = html;
+    }
+
+    function toggleTrending(idx, evt) {
+      if (evt) evt.stopPropagation();
+      var m = trendingResults[idx];
+      if (!m) return;
+      if (trendingChecked[m.tmdbId]) {
+        delete trendingChecked[m.tmdbId];
+      } else {
+        trendingChecked[m.tmdbId] = true;
+      }
+      // 重新渲染以更新选中样式
+      var card = document.getElementById('trendingGrid').children[idx];
+      if (card) {
+        card.classList.toggle('checked', !!trendingChecked[m.tmdbId]);
+        var cb = card.querySelector('.trending-check');
+        if (cb) cb.checked = !!trendingChecked[m.tmdbId];
+      }
+    }
+
+    function toggleAllTrending(val) {
+      if (val) {
+        for (var i = 0; i < trendingResults.length; i++) {
+          trendingChecked[trendingResults[i].tmdbId] = true;
+        }
+      } else {
+        trendingChecked = {};
+      }
+      renderTrendingGrid();
+    }
+
+    function bulkImportTrending() {
+      var ids = Object.keys(trendingChecked);
+      if (ids.length === 0) return alert('请先勾选要导入的影视');
+      if (!confirm('确定批量导入 ' + ids.length + ' 部影视（含网盘链接）？')) return;
+      var statusEl = document.getElementById('bulkImportStatus');
+      statusEl.style.display = 'block';
+      statusEl.textContent = '⏳ 正在批量导入 ' + ids.length + ' 部...';
+      var apiUrl = API_BASE ? (API_BASE.replace(/\/$/, '') + '/api/movies/bulk-import') : null;
+      if (!apiUrl) { statusEl.style.display = 'none'; return alert('请先配置 API 地址'); }
+      // 构造 movies 数组，带预匹配的 panLinks
+      var moviesToImport = trendingResults.filter(function(m) { return trendingChecked[m.tmdbId]; });
+      fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ movies: moviesToImport, tmdbIds: ids.map(Number) }) })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          statusEl.textContent = '✅ 导入完成！成功 ' + (data.data ? data.data.imported : '?') + ' 部' +
+            (data.data && data.data.failed > 0 ? '，失败 ' + data.data.failed + ' 部' : '');
+          trendingChecked = {};
+          renderTrendingGrid();
+          loadImportedMovies();
+          setTimeout(function() { statusEl.style.display = 'none'; }, 4000);
+        })
+        .catch(function(e) { statusEl.textContent = '导入失败: ' + e.message; });
+    }
+
+    function autoMatchPanLinks(title, callback) {
+      if (!title) { if (callback) callback(0); return; }
+      var pansouUrl = API_BASE ? (API_BASE.replace(/\/$/, '') + '/api/pansou/search?q=' + encodeURIComponent(title)) : null;
+      if (!pansouUrl) { if (callback) callback(0); return; }
+      var statusEl = document.getElementById('movieSearchStatus');
+      statusEl.style.display = 'block';
+      statusEl.textContent = '🔄 正在全网盘搜索匹配...';
+      fetch(pansouUrl)
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data.code !== 0 || !data.data || !data.data.results) { statusEl.style.display = 'none'; if (callback) callback(0); return; }
+          var results = data.data.results;
+          // 按网盘类型去重
+          var added = {};
+          for (var i = 0; i < results.length; i++) {
+            var r = results[i];
+            var mappedType = pansouTypeMap[r.type];
+            if (!mappedType) continue;
+            if (added[mappedType]) continue; // 每种网盘只取一个
+            // 跳过明显非影视的（如原声带、电子书）
+            if ((r.note || '').indexOf('原声') >= 0 || (r.note || '').indexOf('OST') >= 0) continue;
+            if ((r.note || '').indexOf('epub') >= 0 || (r.note || '').indexOf('电子书') >= 0) continue;
+            added[mappedType] = {
+              type: mappedType,
+              name: moviePanNames[mappedType] || mappedType,
+              link: r.url,
+              code: r.password || ''
+            };
+          }
+          var types = Object.keys(added);
+          for (var t = 0; t < types.length; t++) {
+            movieTempPanLinks.push(added[types[t]]);
+          }
+          renderMoviePanLinks();
+          statusEl.style.display = 'none';
+          if (callback) callback(types.length);
+        })
+        .catch(function() { statusEl.style.display = 'none'; if (callback) callback(0); });
+    }
+
+    function renderMoviePreview() {
+      var d = movieDetailData;
+      if (!d) return;
+      document.getElementById('movieDetailPreview').style.display = 'block';
+      document.getElementById('moviePreviewPoster').src = d.poster || '';
+      document.getElementById('moviePreviewTitle').textContent = d.title + (d.originalTitle && d.originalTitle !== d.title ? ' (' + d.originalTitle + ')' : '');
+      document.getElementById('moviePreviewDirector').textContent = d.director || '未知';
+      document.getElementById('moviePreviewCast').textContent = d.castList || '未知';
+      document.getElementById('moviePreviewYear').textContent = d.year || '?';
+      document.getElementById('moviePreviewRating').textContent = d.rating || 'N/A';
+      document.getElementById('moviePreviewGenres').textContent = d.genres || '';
+      document.getElementById('moviePreviewOverview').textContent = d.overview || '';
+      document.getElementById('movieAddPanLink').value = '';
+      document.getElementById('movieAddPanCode').value = '';
+      renderMoviePanLinks();
+    }
+
+    function renderMoviePanLinks() {
+      var container = document.getElementById('moviePanLinks');
+      var html = '';
+      var panNames = { baidu: '百度网盘', lanzou: '蓝奏云', '123pan': '123网盘', aliyun: '移动云盘', quark: '夸克网盘', xunlei: '迅雷云盘' };
+      for (var i = 0; i < movieTempPanLinks.length; i++) {
+        var p = movieTempPanLinks[i];
+        html += '<span style="background:#21262d;border:1px solid #30363d;border-radius:6px;padding:4px 10px;font-size:12px;display:inline-flex;align-items:center;gap:6px">' +
+          panNames[p.type] + ': ' + (p.link||'').substring(0,30) + (p.code ? ' [' + p.code + ']' : '') +
+          '<a href="#" onclick="removeMoviePan(' + i + ');return false;" style="color:#f85149;text-decoration:none;margin-left:4px">&times;</a></span>';
+      }
+      container.innerHTML = html || '<span style="color:#6e7681;font-size:13px">暂无网盘链接</span>';
+    }
+
+    function addMoviePanLink() {
+      var type = document.getElementById('movieAddPanType').value;
+      var link = document.getElementById('movieAddPanLink').value.trim();
+      var code = document.getElementById('movieAddPanCode').value.trim();
+      if (!link) return alert('请输入网盘链接');
+      var panNames = { baidu: '百度网盘', lanzou: '蓝奏云', '123pan': '123网盘', aliyun: '移动云盘', quark: '夸克网盘', xunlei: '迅雷云盘' };
+      movieTempPanLinks.push({ type: type, name: panNames[type], link: link, code: code });
+      document.getElementById('movieAddPanLink').value = '';
+      document.getElementById('movieAddPanCode').value = '';
+      renderMoviePanLinks();
+    }
+
+    function removeMoviePan(idx) {
+      movieTempPanLinks.splice(idx, 1);
+      renderMoviePanLinks();
+    }
+
+    function importMovie() {
+      if (!movieDetailData) return;
+      if (movieTempPanLinks.length === 0 && !confirm('没有添加网盘链接，确定导入吗？')) return;
+      var apiUrl = API_BASE ? (API_BASE.replace(/\/$/, '') + '/api/movies/import') : null;
+      if (!apiUrl) return alert('请先配置 API 地址');
+      var payload = {
+        tmdbId: movieDetailData.tmdbId, title: movieDetailData.title,
+        originalTitle: movieDetailData.originalTitle, poster: movieDetailData.poster,
+        backdrop: movieDetailData.backdrop, director: movieDetailData.director,
+        castList: movieDetailData.castList, year: movieDetailData.year,
+        rating: movieDetailData.rating, overview: movieDetailData.overview,
+        genres: movieDetailData.genres, panLinks: movieTempPanLinks
+      };
+      var statusEl = document.getElementById('movieSearchStatus');
+      statusEl.style.display = 'block';
+      statusEl.textContent = '正在导入...';
+      fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          statusEl.style.display = 'none';
+          if (data.code !== 0) { alert('导入失败: ' + data.msg); return; }
+          alert('✅ 导入成功！');
+          document.getElementById('movieDetailPreview').style.display = 'none';
+          movieDetailData = null;
+          movieTempPanLinks = [];
+          loadImportedMovies();
+        })
+        .catch(function(e) { statusEl.textContent = '导入失败: ' + e.message; });
+    }
+
+    function loadImportedMovies() {
+      var apiUrl = API_BASE ? (API_BASE.replace(/\/$/, '') + '/api/movies?size=200&page=1') : null;
+      if (!apiUrl) { document.getElementById('movieImportedGrid').innerHTML = '<div class="empty-state"><div class="empty-text">请先配置 API 地址</div></div>'; return; }
+      fetch(apiUrl)
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          var grid = document.getElementById('movieImportedGrid');
+          if (!data.data || !data.data.list || !data.data.list.length) {
+            grid.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">暂无已入库影视</div></div>';
+            return;
+          }
+          var html = '';
+          for (var i = 0; i < data.data.list.length; i++) {
+            var m = data.data.list[i];
+            var panCount = (m.panLinks || []).length;
+            html += '<div class="movie-card" onclick="viewMovieDetail(\'' + m.id + '\')">' +
+              '<img src="' + (m.poster || '') + '" alt="" onerror="this.style.display=\'none\'">' +
+              '<div class="movie-info"><div class="movie-title">' + m.title + '</div>' +
+              '<div class="movie-meta">' + (m.year || '?') + ' ⭐' + (m.rating || 'N/A') + '</div>' +
+              (panCount > 0 ? '<div class="movie-pan">🔗 ' + panCount + '个网盘</div>' : '') +
+              '<button class="btn-sm" style="margin-top:6px;width:100%;background:#da3633;color:white;border:none" onclick="event.stopPropagation();deleteMovie(\'' + m.id + '\')">删除</button></div></div>';
+          }
+          grid.innerHTML = html;
+        })
+        .catch(function(e) { document.getElementById('movieImportedGrid').innerHTML = '<div class="empty-text">加载失败</div>'; });
+    }
+
+    function viewMovieDetail(id) {
+      var apiUrl = API_BASE ? (API_BASE.replace(/\/$/, '') + '/api/movies/' + id) : null;
+      if (!apiUrl) return;
+      fetch(apiUrl).then(function(r) { return r.json(); }).then(function(data) {
+        if (data.code !== 0) return;
+        var d = data.data;
+        alert(d.title + '\n\n导演: ' + d.director + '\n主演: ' + d.castList + '\n年份: ' + d.year + '\n评分: ' + d.rating + '\n\n' + d.overview + '\n\n网盘数量: ' + (d.panLinks||[]).length);
+      });
+    }
+
+    function deleteMovie(id) {
+      if (!confirm('确定删除这部影视吗？')) return;
+      var apiUrl = API_BASE ? (API_BASE.replace(/\/$/, '') + '/api/movies/' + id) : null;
+      if (!apiUrl) return;
+      fetch(apiUrl, { method: 'DELETE' })
+        .then(function(r) { return r.json(); })
+        .then(function(data) { loadImportedMovies(); })
+        .catch(function(e) { alert('删除失败: ' + e.message); });
+    }
+
+    function autoMatchAllPan() {
+      if (!confirm('将为所有无网盘链接的影视自动搜索 PanSou 并补全链接，确定吗？')) return;
+      var apiUrl = API_BASE ? (API_BASE.replace(/\/$/, '') + '/api/movies/auto-match-pan') : null;
+      if (!apiUrl) return alert('请先配置 API 地址');
+      var statusEl = document.getElementById('autoMatchStatus');
+      statusEl.style.display = 'block';
+      statusEl.textContent = '🔍 正在批量搜索网盘...';
+      fetch(apiUrl, { method: 'POST' })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data.code !== 0) { statusEl.textContent = '❌ 失败: ' + data.msg; return; }
+          var d = data.data;
+          statusEl.textContent = '✅ 完成！匹配到网盘的: ' + d.matched + ' 部（共扫描 ' + d.total + ' 部）';
+          if (d.results && d.results.length > 0) {
+            statusEl.textContent += ' | 详情: ' + d.results.map(function(r) { return r.title + '(' + r.count + '个)'; }).join(', ');
+          }
+          setTimeout(function() { loadImportedMovies(); }, 1500);
+        })
+        .catch(function(e) { statusEl.textContent = '❌ 失败: ' + e.message; });
+    }
+
+    // ==================== 默认卡片管理 ====================
+    var dcAllData = {};
+    // 分类标签显示名映射（key → 显示名，含 emoji）
+    var dcCategoryLabels = {
+      'home': '🏠 主页',
+      'ai': '🤖 AI工具',
+      'cloud': '☁️ 云服务',
+      'tools': '🔧 在线工具',
+      'learning': '📚 学习资源',
+      'mail': '📧 邮箱域名'
+    };
+    var dcCurrentCards = [];
+    var dcEditIndex = -1; // 当前编辑的卡片索引
+    var dcDragIndex = -1; // 拖拽源索引
+    var dcCatDragKey = null;
+    var dcJustDragged = false; // 防止拖拽松手后 click 触发重载
+    var dcCurrentCat = 'home'; // 当前选中的分类
+
+    // ---- 分类标签管理 ----
+    function dcRenderTabs() {
+      var container = document.getElementById('dcCatTabs');
+      if (!container) return;
+      // 只显示 dcAllData 里存在的分类，避免空分类幽灵标签
+      var allKeys = Object.keys(dcAllData);
+      var html = '';
+      for (var k = 0; k < allKeys.length; k++) {
+        var ck = allKeys[k];
+        var label = dcCategoryLabels[ck] || ck;
+        var active = (ck === dcCurrentCat) ? ' active' : '';
+        html += '<button class="dc-cat-tab' + active + '" data-cat="' + dcEsc(ck) + '" draggable="true" onclick="dcSelectCat(this,\'' + dcEsc(ck) + '\')" oncontextmenu="event.preventDefault();dcShowCatMenu(event,\'' + dcEsc(ck) + '\')" ondragstart="dcOnCatDragStart(event,\'' + dcEsc(ck) + '\')" ondragover="event.preventDefault();dcOnCatDragOver(event)" ondrop="event.preventDefault();dcOnCatDrop(event,\'' + dcEsc(ck) + '\')" ondragend="dcOnCatDragEnd(event)">' + dcEsc(label) + '</button>';
+      }
+      container.innerHTML = html;
+    }
+
+    // 分类标签右键菜单
+    var dcCatMenuCat = null;
+    function dcShowCatMenu(e, catKey) {
+      var menu = document.getElementById('dcCatMenu');
+      if (!menu) return;
+      dcCatMenuCat = catKey;
+      menu.style.display = 'block';
+      menu.classList.add('open');
+      // 防溢出：靠近右/下边界时调整位置
+      var mw = menu.offsetWidth, mh = menu.offsetHeight;
+      var x = e.clientX, y = e.clientY;
+      if (x + mw > window.innerWidth) x = window.innerWidth - mw - 6;
+      if (y + mh > window.innerHeight) y = window.innerHeight - mh - 6;
+      menu.style.left = x + 'px';
+      menu.style.top = y + 'px';
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    function dcHideCatMenu() {
+      var menu = document.getElementById('dcCatMenu');
+      if (menu) { menu.style.display = 'none'; menu.classList.remove('open'); }
+      dcCatMenuCat = null;
+    }
+    function dcCatMenuEdit() {
+      var catKey = dcCatMenuCat;
+      dcHideCatMenu();
+      if (!catKey) return;
+      dcStartEditCatLabel(catKey);
+    }
+    function dcCatMenuDelete() {
+      var catKey = dcCatMenuCat;
+      dcHideCatMenu();
+      if (!catKey) return;
+      dcDeleteCat(catKey);
+    }
+    // 点击页面其它地方 / 滚动 / Esc 关闭菜单
+    document.addEventListener('click', function(e) {
+      var menu = document.getElementById('dcCatMenu');
+      if (menu && menu.classList.contains('open') && !menu.contains(e.target)) dcHideCatMenu();
+    });
+    document.addEventListener('scroll', dcHideCatMenu, true);
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') dcHideCatMenu(); });
+
+    function dcStartEditCatLabel(catKey) {
+      var currentLabel = dcCategoryLabels[catKey] || catKey;
+      // 去掉 emoji 前缀用于编辑（保留 emoji 在输入框让用户自己改）
+      var newVal = prompt('修改分类「' + catKey + '」的显示名称：', currentLabel);
+      if (newVal === null) return; // 取消
+      newVal = newVal.trim();
+      if (!newVal) { alert('名称不能为空'); return; }
+      dcCategoryLabels[catKey] = newVal;
+      dcRenderTabs();
+      // 不自动保存——用户点"保存到后端"时一起提交
+    }
+
+    function dcDeleteCat(catKey) {
+      if (!confirm('确定要删除分类「' + (dcCategoryLabels[catKey]||catKey) + '」及其下所有卡片吗？')) return;
+      delete dcAllData[catKey];
+      delete dcCategoryLabels[catKey];
+      if (dcCurrentCat === catKey) {
+        var remaining = Object.keys(dcAllData);
+        dcCurrentCat = remaining.length > 0 ? remaining[0] : '';
+      }
+      dcRenderTabs();
+      if (dcCurrentCat) dcLoadCards();
+      else { dcCurrentCards = []; dcRenderList(); }
+    }
+
+    function dcAddCat() {
+      // 一步到位：直接输入分类名称（支持中文），内部自动生成英文标识 key
+      var label = prompt('请输入新分类名称（支持中文，如 游戏 / 影视 / 工具）：', '');
+      if (label === null) return;
+      label = label.trim();
+      if (!label) { alert('分类名称不能为空'); return; }
+      var key = dcGenCatKey(label);
+      dcAllData[key] = [];       // 空卡片数组
+      dcCategoryLabels[key] = label;
+      dcCurrentCat = key;
+      dcRenderTabs();
+      dcCurrentCards = [];
+      dcRenderList();
+    }
+
+    // 根据名称生成英文内部标识 key：保留名称中的字母数字，纯中文则回退为 cat_序号，避免与已有 key 冲突
+    function dcGenCatKey(name) {
+      var base = (name || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+      if (!base) base = 'cat';
+      var key = base, i = 2;
+      while (dcAllData.hasOwnProperty(key) || dcCategoryLabels.hasOwnProperty(key)) {
+        key = base + (i++);
+      }
+      return key;
+    }
+
+    function dcSelectCat(btn, cat) {
+      // 拖拽松手会触发 click，跳过避免重载覆盖拖拽结果
+      if (dcJustDragged) { dcJustDragged = false; return; }
+      dcCurrentCat = cat;
+      // 切换 active 样式
+      var tabs = document.querySelectorAll('.dc-cat-tab');
+      for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+      btn.classList.add('active');
+      dcLoadCards();
+    }
+
+    function dcGetApiBase() {
+      // 优先从 localStorage 读取用户配置的 API_BASE
+      var saved = localStorage.getItem(API_BASE_KEY);
+      var enabled = localStorage.getItem(API_ENABLED_KEY);
+      var base = saved && enabled === 'true' ? saved : 'https://api.a520.cc.cd';
+      return base.replace(/\/$/, '');
+    }
+
+    function dcLoadCards() {
+      var cat = dcCurrentCat;
+      // 立即渲染标签栏（基于当前映射，数据加载后再刷新）
+      dcRenderTabs();
+      var loadingEl = document.getElementById('dcLoading');
+      var emptyEl = document.getElementById('dcEmpty');
+      var listEl = document.getElementById('dcList');
+      if (loadingEl) loadingEl.style.display = 'block';
+      if (emptyEl) emptyEl.style.display = 'none';
+      if (listEl) listEl.innerHTML = '<div style="color:#f0883e;padding:20px;text-align:center">⏳ 正在加载卡片数据...</div>';
+      var apiBase = dcGetApiBase();
+      console.log('[DEBUG] dcLoadCards() fetching, API_BASE=', apiBase);
+      fetch(apiBase + '/api/default-cards', { cache: 'no-store' })
+        .then(function(r) {
+          console.log('[DEBUG] dcLoadCards() response status:', r.status);
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then(function(data) {
+          console.log('[DEBUG] dcLoadCards() raw data:', data);
+          if (data.code === 0 && data.data) {
+            // API 返回的是扁平数组格式：[{category:"home",...}, {category:"ai",...}]
+            // 需要转换为按分类分组的对象格式：{home:[...], ai:[...]}
+            if (Array.isArray(data.data)) {
+              var grouped = {};
+              for (var i = 0; i < data.data.length; i++) {
+                var item = data.data[i];
+                var c = item.category || 'home';
+                if (!grouped[c]) grouped[c] = [];
+                grouped[c].push(item);
+              }
+              dcAllData = grouped;
+              console.log('[DEBUG] dcLoadCards() converted to groups:', Object.keys(grouped));
+            } else {
+              // 已经是对象格式，直接使用
+              dcAllData = data.data;
+            }
+          } else {
+            console.warn('[DEBUG] dcLoadCards() unexpected data:', data);
+            // 显示错误信息到页面
+            if (listEl) listEl.innerHTML = '<div style="color:#f85149;padding:20px;text-align:center">❌ API 返回异常: ' + JSON.stringify(data).substring(0, 200) + '</div>';
+            if (loadingEl) loadingEl.style.display = 'none';
+            return;
+          }
+          if (loadingEl) loadingEl.style.display = 'none';
+          dcCurrentCards = (dcAllData[cat] || []).map(function(c) { return Object.assign({}, c); });
+          console.log('[DEBUG] dcLoadCards() cat=' + cat + ' cards count:', dcCurrentCards.length);
+          // 可见调试：如果卡片为空，显示原因
+          if (dcCurrentCards.length === 0 && listEl) {
+            var allKeys = Object.keys(dcAllData);
+            listEl.innerHTML = '<div style="color:#f0883e;padding:20px;text-align:center">⚠️ 分类 [' + cat + '] 无数据。可用分类: ' + (allKeys.length ? allKeys.join(', ') : '(空)') + '</div>';
+          }
+          dcEditIndex = -1;
+          // 清理 dcCategoryLabels：去掉数据中不存在的分类（避免删除后仍显示幽灵标签）
+          var dataKeys = Object.keys(dcAllData);
+          var labelKeys = Object.keys(dcCategoryLabels);
+          for (var li = 0; li < labelKeys.length; li++) {
+            if (dataKeys.indexOf(labelKeys[li]) === -1) {
+              delete dcCategoryLabels[labelKeys[li]];
+            }
+          }
+          dcRenderTabs();
+          dcRenderList();
+          dcLoadLabels();
+        })
+        .catch(function(e) {
+          console.error('[DEBUG] dcLoadCards() error:', e);
+          if (loadingEl) loadingEl.style.display = 'none';
+          if (listEl) listEl.innerHTML = '<div style="color:#f85149;padding:20px;text-align:center">❌ 加载失败: ' + e.message + '</div>';
+          dcCurrentCards = [];
+          dcRenderList();
+        });
+    }
+
+    // 从后端加载已保存的分类标签显示名（修复"改名后刷新还原"）
+    // 存储位置：config 表 key='defaultCardLabels'（Worker 的 /api/config 会 JSON.parse，与 PUT 的 stringify 对称）
+    function dcLoadLabels() {
+      fetch(dcGetApiBase() + '/api/config', { cache: 'no-store' })
+        .then(function(r) { return r.json(); })
+        .then(function(cfg) {
+          if (cfg && cfg.code === 0 && cfg.data && cfg.data.defaultCardLabels) {
+            var saved = cfg.data.defaultCardLabels;
+            for (var k in saved) {
+              if (Object.prototype.hasOwnProperty.call(saved, k)) dcCategoryLabels[k] = saved[k];
+            }
+            // 清理：只保留数据中仍存在的分类，避免已删分类的幽灵标签
+            var dataKeys = Object.keys(dcAllData);
+            var labelKeys = Object.keys(dcCategoryLabels);
+            for (var i = 0; i < labelKeys.length; i++) {
+              if (dataKeys.indexOf(labelKeys[i]) === -1) delete dcCategoryLabels[labelKeys[i]];
+            }
+            dcRenderTabs();
+          }
+        })
+        .catch(function(e) { console.warn('加载分类标签名失败', e); });
+    }
+
+    function dcRenderList() {
+      var emptyEl = document.getElementById('dcEmpty');
+      var listEl = document.getElementById('dcList');
+      if (dcCurrentCards.length === 0) {
+        emptyEl.style.display = 'block';
+        listEl.innerHTML = '';
+        return;
+      }
+      emptyEl.style.display = 'none';
+      var html = '';
+      for (var i = 0; i < dcCurrentCards.length; i++) {
+        var c = dcCurrentCards[i];
+        if (dcEditIndex === i) {
+          // 编辑态：内联编辑面板
+          html += '<div class="dc-card editing">';
+          html += '<div class="dc-edit-panel">';
+          html += '<input class="dc-edit-input" id="dcEditIcon_' + i + '" value="' + dcEsc(c.icon||'') + '" placeholder="图标(emoji)" maxlength="4">';
+          html += '<input class="dc-edit-input" id="dcEditName_' + i + '" value="' + dcEsc(c.name||'') + '" placeholder="名称" maxlength="20">';
+          html += '<input class="dc-edit-input" id="dcEditUrl_' + i + '" value="' + dcEsc(c.url||'') + '" placeholder="链接">';
+          html += '<div class="dc-edit-actions">';
+          html += '<button class="dc-edit-btn dc-save-btn" onclick="dcSaveEdit(' + i + ')">保存</button>';
+          html += '<button class="dc-edit-btn dc-del-btn" onclick="dcRemove(' + i + ')">删除</button>';
+          html += '<button class="dc-edit-btn dc-cancel-btn" onclick="dcCancelEdit()">取消</button>';
+          html += '</div></div></div>';
+        } else {
+          // 展示态：图标 + 名称
+          html += '<div class="dc-card" draggable="true" oncontextmenu="event.preventDefault();dcEnterEdit(' + i + ');" ondragstart="dcOnDragStart(event,' + i + ')" ondragover="event.preventDefault();this.classList.add(\'drag-over\')" ondragleave="this.classList.remove(\'drag-over\')" ondrop="event.preventDefault();this.classList.remove(\'drag-over\');dcOnDrop(event,' + i + ')" ondragend="dcOnDragEnd(event)">';
+          html += '<div class="dc-card-inner">';
+          html += '<div class="dc-card-icon">' + dcEsc(c.icon || '🔗') + '</div>';
+          html += '<div class="dc-card-name">' + dcEsc(c.name || '') + '</div>';
+          html += '</div></div>';
+        }
+      }
+      // 末尾添加“新增卡片”占位
+      html += '<div class="dc-add-card" onclick="dcAddCard()">';
+      html += '<div class="dc-add-icon">➕</div>';
+      html += '<div style="font-size:12px">添加卡片</div>';
+      html += '</div>';
+      listEl.innerHTML = html;
+      // 如果在编辑态，聚焦图标输入框
+      if (dcEditIndex >= 0) {
+        var iconInput = document.getElementById('dcEditIcon_' + dcEditIndex);
+        if (iconInput) iconInput.focus();
+      }
+    }
+
+    function dcEnterEdit(i) {
+      dcEditIndex = i;
+      dcRenderList();
+    }
+
+    function dcSaveEdit(i) {
+      var icon = document.getElementById('dcEditIcon_' + i).value.trim();
+      var name = document.getElementById('dcEditName_' + i).value.trim();
+      var url = document.getElementById('dcEditUrl_' + i).value.trim();
+      dcCurrentCards[i] = Object.assign({}, dcCurrentCards[i], {
+        icon: icon || '🔗', name: name || '新入口', url: url || ''
+      });
+      var cat = dcCurrentCat;
+      dcAllData[cat] = dcCurrentCards.slice();
+      dcEditIndex = -1;
+      dcRenderList();
+    }
+
+    function dcCancelEdit() { dcEditIndex = -1; dcRenderList(); }
+
+    function dcEsc(s) { if(!s) return ''; var d=document.createElement('div'); d.textContent=s; return d.innerHTML.replace(/"/g,'&quot;'); }
+
+    function dcAddCard() {
+      var cat = dcCurrentCat;
+      dcCurrentCards.push({ id: cat[0] + (dcCurrentCards.length+1), icon: '🔗', name: '新卡片', url: '', logoUrl: '' });
+      dcAllData[cat] = dcCurrentCards.slice();
+      dcEditIndex = dcCurrentCards.length - 1; // 进入编辑
+      dcRenderList();
+    }
+
+    function dcRemove(i) {
+      if (!confirm('确定删除「' + (dcCurrentCards[i].name||'') + '」？')) return;
+      dcCurrentCards.splice(i,1);
+      var cat = dcCurrentCat;
+      dcAllData[cat] = dcCurrentCards.slice();
+      dcEditIndex = -1;
+      dcRenderList();
+    }
+
+    // 拖拽排序
+    function dcOnDragStart(e, i) { dcDragIndex = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', i); }
+    function dcOnDragEnd(e) { dcDragIndex = -1; dcJustDragged = true; var cards = document.querySelectorAll('.dc-card'); cards.forEach(function(c){ c.classList.remove('drag-over'); }); setTimeout(function(){ dcJustDragged = false; }, 300); }
+    function dcOnDrop(e, targetIndex) {
+      e.preventDefault(); e.stopPropagation();
+      if (dcDragIndex < 0 || dcDragIndex === targetIndex) return;
+      var item = dcCurrentCards[dcDragIndex];
+      dcCurrentCards.splice(dcDragIndex, 1);
+      dcCurrentCards.splice(targetIndex, 0, item);
+      var cat = dcCurrentCat;
+      dcAllData[cat] = dcCurrentCards.slice();
+      dcDragIndex = -1;
+      dcRenderList();
+    }
+
+    // 分类标签拖拽排序
+    function dcOnCatDragStart(e, key) {
+      dcCatDragKey = key;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', key);
+    }
+    function dcOnCatDragOver(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+    }
+    function dcOnCatDrop(e, targetKey) {
+      e.preventDefault(); e.stopPropagation();
+      if (!dcCatDragKey || dcCatDragKey === targetKey) { dcCatDragKey = null; return; }
+      // 只按 dcAllData 的顺序重排（与 dcRenderTabs 保持一致）
+      var order = Object.keys(dcAllData);
+      var from = order.indexOf(dcCatDragKey);
+      var to = order.indexOf(targetKey);
+      if (from < 0 || to < 0) { dcCatDragKey = null; return; }
+      order.splice(from, 1);
+      var insertAt = order.indexOf(targetKey);
+      order.splice(insertAt, 0, dcCatDragKey);
+      var newAll = {}, newLabels = {};
+      for (var k = 0; k < order.length; k++) {
+        var kk = order[k];
+        if (dcAllData.hasOwnProperty(kk)) newAll[kk] = dcAllData[kk];
+        if (dcCategoryLabels.hasOwnProperty(kk)) newLabels[kk] = dcCategoryLabels[kk];
+      }
+      dcAllData = newAll;
+      dcCategoryLabels = newLabels;
+      dcCatDragKey = null;
+      dcRenderTabs();
+    }
+    function dcOnCatDragEnd(e) { dcCatDragKey = null; dcJustDragged = true; setTimeout(function(){ dcJustDragged = false; }, 300); }
+
+    function dcSaveAll() {
+      var cat = dcCurrentCat;
+      dcAllData[cat] = dcCurrentCards.slice();
+      dcEditIndex = -1;
+      var btn = document.getElementById('dcSaveBtn');
+      btn.textContent = '保存中...'; btn.disabled = true;
+      fetch(dcGetApiBase() + '/api/default-cards', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dcAllData)
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.code !== 0) return data;
+        // 卡片数据保存成功后，再把分类标签显示名存到 config（key: defaultCardLabels）
+        // 标签名保存失败不阻断主流程，仅控制台告警
+        return fetch(dcGetApiBase() + '/api/config', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key: 'defaultCardLabels', value: dcCategoryLabels })
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(lr) {
+          if (!lr || lr.code !== 0) console.warn('保存分类标签名失败', lr);
+          return data;
+        })
+        .catch(function(e) { console.warn('保存分类标签名异常', e); return data; });
+      })
+      .then(function(data) {
+        btn.textContent = '保存到后端'; btn.disabled = false;
+        if (data.code === 0) { alert('保存成功！未登录用户将看到更新后的默认卡片。'); }
+        else { alert('保存失败: ' + (data.msg||'')); }
+      })
+      .catch(function(e) { btn.textContent = '保存到后端'; btn.disabled = false; alert('保存失败: ' + e.message); });
+    }
+  </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"73864a63d284445494eec460d632f8da","r":1}' crossorigin="anonymous"></script>
+</body>
+</html>
+
+
